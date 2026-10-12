@@ -94,7 +94,7 @@ For a launch that does not come from Steam, two things matter:
 
 So `rwpm run` sets `SteamAppId=294100` in the child env, in every mode, on every OS. <!-- SPEC.md:107; crates/rwpm-core/src/launch.rs:116-117 --> Both spikes showed Steam init succeeds this way without `steam_appid.txt`, and the workshop is listed. <!-- SPEC.md:78-79; SPEC.md:127 -->
 
-The spec also defines a fallback warning for a LIVE launch not started by Steam, with no `steam_appid.txt`, *if* the env var were proven insufficient (V22, WorkshopItems.cs:64). The spikes proved it sufficient, and no such warning exists in the current code. <!-- SPEC.md:105; SPEC.md:22 -->
+An earlier version of the spec planned a warning for a LIVE launch not started by Steam, with no `steam_appid.txt`, in case the environment variable was not enough (V22, WorkshopItems.cs:64). The spikes proved it is enough, so the spec retires that rule and the code has no such warning. <!-- SPEC.md:105; SPEC.md:22 -->
 
 With Flatpak Steam, a game started from the host cannot reach Steam. So the app's Play runs `rwpm` inside Steam's sandbox. A RimSort-started game on the host has `SteamAPI.Init` fail (LIVE workshop mods lost); this is a known limitation. <!-- SPEC.md:114 -->
 

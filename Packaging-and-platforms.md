@@ -73,7 +73,7 @@ In both cases the GUI copies three files to `<app data>/bin/`: <!-- crates/rwpm-
 
 The Steam launch line, RimSort's `run_args` and the app's Play all name the copy. <!-- SPEC.md:54; crates/rwpm/src/gui/mod.rs:37-40 -->
 
-If the copy fails, the app shows a notice. It refuses to copy the Steam line or export to RimSort, because the path it has would not work. Play still works. <!-- crates/rwpm/src/gui/mod.rs:43-45, 66-77; crates/rwpm/src/gui/update.rs:546-549, 661-664; SPEC.md:121 -->
+If the copy fails, the app shows a notice. It refuses to copy the Steam line or export to RimSort, because the path it has would not work. The Steam guide shows the reason instead of the line. Play still works. <!-- crates/rwpm/src/gui/mod.rs:43-45, 66-77; crates/rwpm/src/gui/update.rs:546-549, 661-664; SPEC.md:121 -->
 
 ## Flatpak Steam
 
