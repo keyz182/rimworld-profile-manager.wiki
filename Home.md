@@ -15,6 +15,16 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 7. [[Settings]]: game folder, Steam folder and profiles folder.
 8. [[Troubleshooting]]: messages, logs and how to remove the app.
 
+## For developers
+
+How the app works inside, for modders and developers:
+
+1. [[How it works]]: the end-to-end flow and the code layout.
+2. [[Profiles and isolation]]: save folders, LIVE and OFFLINE, freezing, the launch guard.
+3. [[Doorstop and the payload]]: how the OFFLINE mods redirect is loaded on Linux and Windows.
+4. [[RimWorld startup]]: the parts of the game's start-up and restart that the app hooks into.
+5. [[Packaging and platforms]]: builds, Flatpak, AppImage, the installer, releases and RimSort.
+
 ## Words this guide uses
 
 | Word | Meaning |
