@@ -2,12 +2,14 @@
 
 OFFLINE profiles need the game to read mods from `<profile>/Mods` instead of `<install>/Mods`. RimWorld has no launch flag for this: the path is hard-coded as the parent of `UnityData.dataPath` plus `/Mods`, and cached in a private static field (R3). <!-- SPEC.md:61 -->
 
-rwpm solves this with two parts:
+On RimWorld 1.6 (Unity), rwpm solves this with two parts:
 
 1. **UnityDoorstop 4.5.0**, unmodified upstream. It runs a .NET assembly at Mono init, before the game's code. <!-- SPEC.md:14; SPEC.md:63 -->
 2. **`Rwpm.Payload.dll`**, a small C# assembly. It sets the cached field to the profile's Mods folder. <!-- payload/Rwpm.Payload/Entrypoint.cs:8-12 -->
 
 LIVE profiles use neither. A LIVE launch has no `DOORSTOP_*` env, no `LD_PRELOAD` change, and no `--doorstop-*` args. <!-- SPEC.md:96; crates/rwpm-core/src/launch.rs:378-407 -->
+
+RimWorld 1.7 (Waylith) has no Unity and no Mono, so Doorstop cannot load there. rwpm uses a .NET startup hook instead. See [RimWorld 1.7: startup hook](#rimworld-17-startup-hook). <!-- SPEC.md:51; SPEC.md:112 -->
 
 See [[How it works]] for the overall flow and [[RimWorld startup]] for the game side.
 
@@ -99,6 +101,8 @@ The payload's assembly name must not be `Doorstop`. It would collide with pardei
 
 ## Linux injection
 
+This section applies to RimWorld 1.6. RimWorld 1.7 has no `start_RimWorld.sh`, and rwpm sets no Doorstop env and no `LD_PRELOAD` for it. <!-- SPEC.md:112; SPEC.md:187 -->
+
 Doorstop on Linux is `libdoorstop.so`, loaded with `LD_PRELOAD` and configured only by env. The game install is not touched. <!-- SPEC.md:15; SPEC.md:62 -->
 
 ### Env rwpm sets
@@ -173,6 +177,8 @@ The inner launch is also built up front, so missing payload files fail before an
 
 ## Windows injection
 
+This section applies to RimWorld 1.6. On 1.7, rwpm never needs `winhttp.dll`, never asks to install it, and the health check does not look for it. One rule, `launch::needs_game_folder_loader`, decides this for `rwpm run`, the app's Play consent and the health check. <!-- SPEC.md:193; crates/rwpm-core/src/launch.rs:164-168; crates/rwpm/src/run.rs:150; crates/rwpm/src/gui/update.rs:480; crates/rwpm-core/src/profile/health.rs:68 -->
+
 Doorstop on Windows is a `winhttp.dll` proxy placed beside `RimWorldWin64.exe`. <!-- SPEC.md:62 -->
 
 ### Inert without arguments
@@ -221,6 +227,66 @@ A compatible one is reused. rwpm reads `target_assembly` from the game folder's 
 
 An incompatible foreign dll blocks OFFLINE launches with a plain message. LIVE launches are not affected. <!-- crates/rwpm-core/src/winhttp.rs:56-57, 138 -->
 
+## RimWorld 1.7: startup hook
+
+RimWorld 1.7 runs on Waylith, a CoreCLR (.NET 10) engine. <!-- SPEC.md:112 --> CoreCLR runs each assembly in the `DOTNET_STARTUP_HOOKS` env variable before the game's `Main`. The 1.7 spike showed the hook runs in RimWorld, and the env reaches the game through Steam's Linux wrapper chain. <!-- SPEC.md:114 -->
+
+### The hook
+
+Source: `payload/Rwpm.Payload.Hook/StartupHook.cs`. Target framework `net6.0`; assembly name `Rwpm.Payload.Hook`; no references to game assemblies. <!-- payload/Rwpm.Payload.Hook/Rwpm.Payload.Hook.csproj:3-8; SPEC.md:70 --> The runtime calls `StartupHook.Initialize()`. The type is in the global namespace, because the runtime looks it up by that exact name. <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:5-21 -->
+
+The mods redirect code is in `payload/Shared/ModsRedirect.cs`. Both payloads compile it in, so the 1.7 hook does the same reflection write as `Rwpm.Payload.dll`. <!-- payload/Shared/ModsRedirect.cs:1-3; SPEC.md:113 -->
+
+### Inputs
+
+| Env var | Meaning |
+|---|---|
+| `DOTNET_STARTUP_HOOKS` | Path to `Rwpm.Payload.Hook.dll`. rwpm prepends it to any existing value, with `:` on Linux and `;` on Windows. If the hook path contains the separator, an OFFLINE launch is refused and a LIVE launch starts without the hook. <!-- crates/rwpm-core/src/launch.rs:228-244, 247-248 --> |
+| `RWPM_MODS_DIR` | The profile's `Mods` folder. OFFLINE only. <!-- crates/rwpm-core/src/launch.rs:236-241; SPEC.md:187 --> |
+| `RWPM_LOG_DIR` | The profile folder. Every stored profile, LIVE and OFFLINE. Default gets no hook. <!-- crates/rwpm-core/src/launch.rs:209-211, 246; SPEC.md:57 --> |
+| `RWPM_PAYLOAD_LOG` | Optional log file. rwpm sets it to `<profile>/payload.log`. <!-- crates/rwpm-core/src/launch.rs:245 --> |
+
+### What `Initialize()` does
+
+In order: <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:21-49 -->
+
+1. Read `RWPM_PAYLOAD_LOG`. Log the pid and the name of the entry assembly.
+2. **Check the process.** If the entry assembly is not `RimWorld`, return. .NET helper programs that the game starts inherit the env, and the hook leaves them alone. <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:27-32; SPEC.md:188 -->
+3. Return if both `RWPM_MODS_DIR` and `RWPM_LOG_DIR` are empty.
+4. **Mods redirect**, if `RWPM_MODS_DIR` is set. Create the folder if it is missing, hook `AppDomain.AssemblyLoad`, then patch every assembly already loaded. <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:51-68 -->
+5. **Log redirect**, if `RWPM_LOG_DIR` is set. Call `Waylith.Logging.FileLog.SetDirectory(<profile>)` by reflection. <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:72-90 -->
+
+The mods step fails closed, as on 1.6: any exception writes a `FATAL` log line and ends the process with `Environment.FailFast`. <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:114-119 -->
+
+The log step runs after it. A failure there is only logged, and the game starts. <!-- payload/Rwpm.Payload.Hook/StartupHook.cs:44-48, 85-89 -->
+
+### Why the hook also moves the log
+
+Waylith ignores `-logFile`. Its `FileLog` keeps the first `SetDirectory` call and ignores later ones. Without the hook, it writes to Default's save folder, even with `-savedatafolder`. <!-- SPEC.md:116; SPEC.md:190 --> The hook calls `SetDirectory` before `Main`, so the log goes to `<profile>/Logs/Player.log`. The engine keeps the log before it as `Player-prev.log`. <!-- SPEC.md:116 -->
+
+Waylith also writes the same messages to stdout, with ANSI colours and no dates. rwpm does not save that output. <!-- SPEC.md:117; SPEC.md:57 -->
+
+### LIVE and OFFLINE on 1.7
+
+| | LIVE | OFFLINE |
+|---|---|---|
+| Hook job | log redirect only | mods redirect and log redirect |
+| Hook file missing | the game starts; its log goes to Default's `Logs/` folder | launch refused |
+
+<!-- SPEC.md:57; crates/rwpm-core/src/launch.rs:215-244 -->
+
+### What rwpm does not do on 1.7
+
+There is no Doorstop, no `LD_PRELOAD`, no `winhttp.dll`, no `DOORSTOP_*` env, no restart trampoline and no `-logFile`. Steam's wrapper chain stays as given, because the env passes through it. <!-- SPEC.md:52; SPEC.md:187; crates/rwpm-core/src/launch.rs:191-213 -->
+
+On Windows, Steam's `%command%` for 1.7 is one quoted `"<install>\RimWorld.exe"`, with no wrappers. <!-- SPEC.md:120 -->
+
+### In-game Restart on 1.7
+
+The Restart does not re-run argv[0]. `Waylith.RestartManager` starts the same program (`Environment.ProcessPath`) after shutdown, with the same args plus `-WaitForExitingPid=<old pid>`. The new process inherits the env. <!-- SPEC.md:115 --> So the hook runs again, and the redirect holds in the restarted game. <!-- SPEC.md:189; SPEC.md:120 -->
+
+The replacement process is detached from its parent. `rwpm run` waits until no game process is left, by process name, so it keeps `run.lock` until the replacement exits. <!-- SPEC.md:191; crates/rwpm/src/run.rs:170-174; crates/rwpm-core/src/profile/running.rs:36-44 -->
+
 ## What was verified, and how
 
 | Claim | Evidence |
@@ -230,3 +296,6 @@ An incompatible foreign dll blocks OFFLINE launches with a plain message. LIVE l
 | Flatpak Steam: wrappers, env passes through, argv[0] = rwpm | VM test, Flatpak Steam 1.0.0.87, 1.6.4871 rev598, 2026-10-12 (R23) <!-- SPEC.md:81 --> |
 | Linux end to end: OFFLINE launch, Restart keeps redirect, Prepatcher, helpers, Flatpak Steam Play + Restart | T17 <!-- SPEC.md:142 --> |
 | Windows end to end: packaged `rwpm.exe`, redirect, Restart, guard, foreign dll reuse/block | T18 <!-- SPEC.md:143 --> |
+| 1.7 startup hook: runs in RimWorld before `Main`, redirect set before `ModLister`, env survives Steam's Linux wrapper chain, a net8 helper loads the hook and exits 0 | Linux spike on 1.7.4976 rev1043, 2026-10-12 (R39) <!-- SPEC.md:114 --> |
+| 1.7 on Linux: OFFLINE redirect and log in the profile; LIVE log in the profile, no `Mods/`; Default's log untouched | `rwpm run` on 1.7.4976 rev1043, 2026-10-12 (R43) <!-- SPEC.md:118 --> |
+| 1.7 on Windows: OFFLINE redirect and log across in-game Restart; LIVE log only; Steam overlay works | VM, Steam launch options, 2026-10-12 (R45) <!-- SPEC.md:120 --> |

@@ -9,6 +9,7 @@
 - [[Health and mod list]]
 - [[Settings]]
 - [[Troubleshooting]]
+- [[RimWorld 1.7]]
 
 **For developers**
 

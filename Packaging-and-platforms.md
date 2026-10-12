@@ -9,7 +9,8 @@ This page covers how rwpm is built and shipped, how it adapts to Flatpak Steam a
 ```
 rwpm-<version>-<os>-x86_64/
 ├── rwpm  (rwpm.exe on Windows)
-├── payload/Rwpm.Payload.dll
+├── payload/Rwpm.Payload.dll       (RimWorld 1.6)
+├── payload/Rwpm.Payload.Hook.dll  (RimWorld 1.7 startup hook)
 ├── doorstop/libdoorstop.so  (winhttp.dll on Windows)
 ├── LICENSE
 ├── licenses/
@@ -20,11 +21,11 @@ rwpm-<version>-<os>-x86_64/
 └── install-desktop-entry.sh  (Linux only)
 ```
 
-<!-- scripts/package.sh:38-94 -->
+<!-- scripts/package.sh:38-94, 128-131 -->
 
 Output: `target/dist/rwpm-<version>-linux-x86_64.tar.gz` or `…-windows-x86_64.zip`. <!-- scripts/package.sh:4, 96-99 -->
 
-`rwpm` finds the payload and Doorstop beside its own executable: `<exe dir>/payload/Rwpm.Payload.dll` and `<exe dir>/doorstop/`. <!-- crates/rwpm/src/run.rs:255-264; crates/rwpm-core/src/launch.rs:54-63 --> The folder layout is therefore part of the contract.
+`rwpm` finds the payloads and Doorstop beside its own executable: `<exe dir>/payload/Rwpm.Payload.dll`, `<exe dir>/payload/Rwpm.Payload.Hook.dll` and `<exe dir>/doorstop/`. <!-- crates/rwpm-core/src/launch.rs:68-73 --> <!-- crates/rwpm/src/run.rs:255-264; crates/rwpm-core/src/launch.rs:54-63 --> The folder layout is therefore part of the contract.
 
 Build steps:
 
@@ -33,6 +34,7 @@ Build steps:
 | Rust binary, Linux | built inside Valve's Steam Runtime **soldier** SDK container, pinned by digest (see below) <!-- scripts/package.sh:9-11, 43-54 --> |
 | Rust binary, Windows | cross-built with `x86_64-pc-windows-gnu` (mingw) <!-- scripts/package.sh:21-28, 72-75; rust-toolchain.toml --> |
 | Payload | `dotnet build payload/Rwpm.Payload -c Release` <!-- scripts/package.sh:77-78 --> |
+| 1.7 startup hook | `dotnet build payload/Rwpm.Payload.Hook -c Release`. Every bundle has it, because the launcher copy needs it. <!-- scripts/package.sh:128-131 --> |
 | UnityDoorstop | copied from `vendor/unitydoorstop/4.5.0` after `sha256sum -c SHA256SUMS` <!-- scripts/package.sh:80-81 --> |
 | Licences | rwpm MIT, UnityDoorstop LGPL-2.1, fonts, and every Rust crate's licence (`scripts/third_party.py`) <!-- scripts/package.sh:83-94; SPEC.md:10 --> |
 
@@ -61,11 +63,12 @@ Two Linux setups need a copy of the launcher at a fixed path:
 - **Flatpak Steam** cannot see most of the host home.
 - **AppImage** files are mounted at a new temporary path on each run, and unmounted when the AppImage exits.
 
-In both cases the GUI copies three files to `<app data>/bin/`: <!-- crates/rwpm-core/src/flatpak.rs:12-17; SPEC.md:54 -->
+In both cases the GUI copies four files to `<app data>/bin/`: <!-- crates/rwpm-core/src/flatpak.rs:16-29; SPEC.md:54 -->
 
 ```
 <app data>/bin/rwpm
 <app data>/bin/payload/Rwpm.Payload.dll
+<app data>/bin/payload/Rwpm.Payload.Hook.dll
 <app data>/bin/doorstop/libdoorstop.so
 ```
 
@@ -144,7 +147,7 @@ Output: `target/dist/rwpm-<version>-x86_64.AppImage`. <!-- scripts/appimage.sh:5
 | Scope | per user, no admin (`RequestExecutionLevel user`) <!-- packaging/windows/rwpm.nsi:8 --> |
 | Default folder | `%LOCALAPPDATA%\Programs\RimWorld Profile Manager` (not the app data folder) <!-- packaging/windows/rwpm.nsi:22-23 --> |
 | Upgrade | same folder, from `HKCU\…\Uninstall\rwpm` `InstallLocation` <!-- packaging/windows/rwpm.nsi:17, 24, 98 --> |
-| In-use check | before changing any file, checks that `rwpm.exe` and `payload\Rwpm.Payload.dll` can be opened for writing; else Retry/Cancel; silent mode exits with code 2 <!-- packaging/windows/rwpm.nsi:48-79 --> |
+| In-use check | before changing any file, checks that `rwpm.exe`, `payload\Rwpm.Payload.dll` and `payload\Rwpm.Payload.Hook.dll` can be opened for writing; else Retry/Cancel; silent mode exits with code 2 <!-- packaging/windows/rwpm.nsi:48-79 --> |
 | Old files on upgrade | `payload`, `doorstop`, `licenses` are emptied first, only if `rwpm.exe` is already there <!-- packaging/windows/rwpm.nsi:83-88 --> |
 | Uninstall | removes only what it installed; never touches app data or the game folder <!-- packaging/windows/rwpm.nsi:3-4, 105-118 --> |
 

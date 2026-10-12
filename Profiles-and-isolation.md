@@ -7,8 +7,9 @@ This page explains what separates one profile from another, how OFFLINE freezing
 | Isolated per profile | How |
 |---|---|
 | Saves, `Config/` (`ModsConfig.xml`, `Prefs.xml`, mod settings), scenarios, ideos, xenotypes | `-savedatafolder=<profile>/SaveData` <!-- SPEC.md:13; SPEC.md:60 --> |
-| Unity log | `-logFile <profile>/Player.log` <!-- SPEC.md:13; SPEC.md:98 --> |
-| Mods folder (OFFLINE only) | payload redirect to `<profile>/Mods` <!-- SPEC.md:14 --> |
+| Game log, 1.6 | `-logFile <profile>/Player.log` <!-- SPEC.md:13; SPEC.md:98 --> |
+| Game log, 1.7 | startup hook with `RWPM_LOG_DIR` → `<profile>/Logs/Player.log` <!-- SPEC.md:57; SPEC.md:190 --> |
+| Mods folder (OFFLINE only) | payload redirect to `<profile>/Mods` (Doorstop on 1.6, startup hook on 1.7) <!-- SPEC.md:14; SPEC.md:187 --> |
 
 | Shared by all profiles | Why |
 |---|---|
@@ -34,7 +35,7 @@ If `%command%` already holds a `-savedatafolder=` or `-logFile <x>` (any case), 
 
 Default is built in. It is the game's own save-data folder. <!-- SPEC.md:25 -->
 
-- It is launched without `-savedatafolder` and without `-logFile`. Steam Cloud keeps syncing it, and Unity writes the log to `<game save dir>/Player.log`. <!-- SPEC.md:25; SPEC.md:98; crates/rwpm-core/src/profile/store.rs:64-86 -->
+- It is launched without `-savedatafolder` and without `-logFile`. Steam Cloud keeps syncing it, and Unity writes the log to `<game save dir>/Player.log`. <!-- SPEC.md:25; SPEC.md:98; crates/rwpm-core/src/profile/store.rs:64-86 --> On 1.7 it gets no startup hook, and the game writes the log to `<game save dir>/Logs/Player.log`. <!-- SPEC.md:190; crates/rwpm-core/src/launch.rs:209-211; crates/rwpm-core/src/profile/store.rs:87-96 -->
 - It has no folder and no `profile.toml`. <!-- SPEC.md:47 -->
 - It is always LIVE. It cannot be renamed, moved or deleted. <!-- SPEC.md:93; crates/rwpm-core/src/profile/store.rs:265-289; crates/rwpm-core/src/profile/offline.rs:430-432 -->
 - It can be cloned. A clone of Default leaves out `Player.log`, `Player-prev.log` and `steam_autocloud.vdf`. The clone is not cloud-synced. <!-- crates/rwpm-core/src/profile/store.rs:16-18, 234-238 -->
@@ -66,7 +67,8 @@ A new profile gets its folder by an atomic `create_dir` on a free id. `profile.t
 | | LIVE | OFFLINE |
 |---|---|---|
 | Mods the game sees | `<install>/Data`, `<install>/Mods`, workshop | `<install>/Data`, `<profile>/Mods`, workshop |
-| Doorstop / payload | none <!-- SPEC.md:96 --> | yes |
+| Doorstop / payload (1.6) | none <!-- SPEC.md:96 --> | yes |
+| Startup hook (1.7) | log redirect only <!-- SPEC.md:16; SPEC.md:57 --> | mods redirect and log redirect <!-- SPEC.md:187; SPEC.md:190 --> |
 | Affected by workshop updates | yes | no, for frozen mods |
 
 In OFFLINE the game does not see `<install>/Mods`. Subscribed workshop items are still listed. A workshop item turned on in the game therefore loads live from the workshop. The guard reports this before launch. <!-- crates/rwpm-core/src/profile/guard.rs:3-5 -->
@@ -140,7 +142,7 @@ The dialog is `zenity` on Linux and a Windows PowerShell WinForms window on Wind
 Profiles share `temporaryCachePath`, and the game wipes it on exit. So only one RimWorld may run. <!-- SPEC.md:27 -->
 
 - `rwpm run` holds an exclusive OS file lock on `<app data>/run.lock` from before the "is a game running?" check until the last game process exits. The OS releases it if rwpm dies. <!-- crates/rwpm/src/run.rs:3-4, 216-238 -->
-- "Running" means a live game process, not the `rwpm run` child PID. Any process named `RimWorldLinux` or `RimWorldWin64.exe` counts, whoever started it. <!-- SPEC.md:100; crates/rwpm-core/src/profile/running.rs:37-50 -->
+- "Running" means a live game process, not the `rwpm run` child PID. Any process named `RimWorldLinux`, `RimWorldWin64.exe`, `RimWorld` or `RimWorld.exe` counts, whoever started it. The last two are the 1.7 programs. <!-- SPEC.md:100; SPEC.md:192; crates/rwpm-core/src/profile/running.rs:36-44 -->
 - For one profile, "running" means a process whose command line holds that profile's exact `-savedatafolder=` token. This also catches the in-game Restart child. <!-- crates/rwpm-core/src/profile/running.rs:1-30 -->
 - Profiles folder Move takes the same lock. <!-- crates/rwpm-core/src/profile/relocate.rs:180-195 -->
 - Delete refuses a running profile. Clone, freeze, guard fixes and Copy settings refuse while any RimWorld runs. <!-- crates/rwpm-core/src/profile/store.rs:285-293, 224-226; crates/rwpm-core/src/profile/offline.rs:200-202; SPEC.md:120 -->
