@@ -8,6 +8,8 @@ You can start a profile with Steam's own **Play** button. Steam then starts that
 4. On the **General** tab, paste the line into **Launch options**. Replace anything already there.
 5. Start RimWorld from Steam as usual.
 
+On Linux with a Wayland desktop, RimWorld 1.7 needs `FORCE_X11=1` at the start of the line for the Steam overlay. See [Steam overlay on Linux](RimWorld-1.7#steam-overlay-on-linux).
+
 ![Start a profile from Steam](images/steam-guide.png)
 
 The page in the app shows when Steam started the profile. It updates by itself.

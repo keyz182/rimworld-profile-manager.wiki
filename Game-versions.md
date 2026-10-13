@@ -12,7 +12,7 @@ When you switch RimWorld between 1.6 and 1.7 in Steam, Steam downloads the whole
 
 ![Game versions in Settings](images/settings-game-versions.png)
 
-The app copies the game only when Steam is not updating it. <!-- SPEC.md:184 --> If the same version is stored already, the app copies nothing. <!-- SPEC.md:179 -->
+The app copies the game only when Steam is not updating it. <!-- SPEC.md:185 --> If the same version is stored already, the app copies nothing. <!-- SPEC.md:180 -->
 
 ## Use a stored version in a profile
 
@@ -24,27 +24,27 @@ The app copies the game only when Steam is not updating it. <!-- SPEC.md:184 -->
 
 ![Choose the game version](images/pick-version.png)
 
-The profile starts its stored version from the app, from Steam's **Play** button and from RimSort. <!-- SPEC.md:176-177; SPEC.md:181 --> Two or more profiles can use the same stored version. They share one copy. <!-- SPEC.md:179 -->
+The profile starts its stored version from the app, from Steam's **Play** button and from RimSort. <!-- SPEC.md:177-178; SPEC.md:182 --> Two or more profiles can use the same stored version. They share one copy. <!-- SPEC.md:180 -->
 
 ![A profile that uses a stored version](images/pinned-row.png)
 
-**Default** always uses the Steam install, because it shares its saves with Steam Cloud. <!-- SPEC.md:180 -->
+**Default** always uses the Steam install, because it shares its saves with Steam Cloud. <!-- SPEC.md:181 -->
 
 ![Default always uses the Steam install](images/default-steam-only.png)
 
 ### Older versions and your saves
 
-If a profile has saves and you choose an older version, the app asks first. An older RimWorld may not load saves from a newer one. Select **Cancel** to keep the profile as it is. <!-- SPEC.md:187 -->
+If a profile has saves and you choose an older version, the app asks first. An older RimWorld may not load saves from a newer one. Select **Cancel** to keep the profile as it is. <!-- SPEC.md:188 -->
 
 ![Change to an older version?](images/downgrade-question.png)
 
 ## Update a stored version
 
-Steam can update the game but keep the same version number. When you capture again, the app offers to update the stored copy. Profiles that use it get the new copy. Mods in the stored copy's `Mods` folder stay. <!-- SPEC.md:186 -->
+Steam can update the game but keep the same version number. When you capture again, the app offers to update the stored copy. Profiles that use it get the new copy. Mods in the stored copy's `Mods` folder stay. <!-- SPEC.md:187 -->
 
 ## Delete a stored version
 
-Select **Delete** next to the version in **Settings**. The copy goes to the recycle bin. You cannot delete a version while a profile uses it. The app names those profiles. <!-- SPEC.md:180 -->
+Select **Delete** next to the version in **Settings**. The copy goes to the recycle bin. You cannot delete a version while a profile uses it. The app names those profiles. <!-- SPEC.md:181 -->
 
 ## Disk use
 
@@ -58,10 +58,10 @@ The app clones the game files where the file system can do it. Otherwise it make
 ## Known limits
 
 - The Steam overlay (Shift+Tab) does not open in a stored 1.6 on Windows. Tracked in [issue #5](https://github.com/keyz182/rimworld-profile-manager/issues/5). <!-- SPEC.md:57 -->
-- The Steam overlay did not open in a stored 1.7 on Linux in our tests. On Windows it opens. <!-- SPEC.md:58; SPEC.md:294 -->
+- On Linux with a Wayland desktop, the Steam overlay does not open in RimWorld 1.7, stored or not. See [Steam overlay on Linux](RimWorld-1.7#steam-overlay-on-linux). <!-- SPEC.md:58; SPEC.md:125 -->
 - Only a Steam install can be captured. Tracked in [issue #8](https://github.com/keyz182/rimworld-profile-manager/issues/8). <!-- SPEC.md:47 -->
 
-Workshop mods work in a stored version, also when you start it from the app. <!-- SPEC.md:178 -->
+Workshop mods work in a stored version, also when you start it from the app. <!-- SPEC.md:179 -->
 
 ## What was tested
 

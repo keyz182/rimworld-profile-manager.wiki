@@ -32,6 +32,20 @@ The app finds the engine itself. A `Waylith.dll` file beside the game program me
 
 **More → Open log** and **More → Copy log for support** use the correct log for the game you have. <!-- SPEC.md:190 --> On 1.7 the game keeps the log of the game before as `Player-prev.log` in the same `Logs` folder. <!-- SPEC.md:116 -->
 
+## Steam overlay on Linux
+
+On a Linux desktop that uses Wayland, RimWorld 1.7 opens a native Wayland window. The Steam overlay (Shift+Tab) does not open in that window. This is how the game works, with or without this app. <!-- SPEC.md:58; SPEC.md:125 -->
+
+To get the overlay:
+
+1. In Steam, open RimWorld's **Properties → General → Launch options**.
+2. Put `FORCE_X11=1` at the start of the line, followed by a space. Keep the rest of the line.
+3. Start the game.
+
+For example: `FORCE_X11=1 "<path to rwpm>" run <profile> -- %command%`
+
+The game then runs through XWayland. With fractional display scaling, it can look less sharp. <!-- SPEC.md:58 --> On Windows, the overlay works without this setting. <!-- SPEC.md:179 -->
+
 ## In-game Restart
 
 The in-game Restart works on 1.7. The restarted game keeps the profile's saves, settings and OFFLINE mods. <!-- SPEC.md:189; SPEC.md:120 -->
