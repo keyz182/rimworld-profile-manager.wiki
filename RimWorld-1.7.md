@@ -16,6 +16,8 @@ macOS is not supported on 1.7 yet. <!-- SPEC.md:54; crates/rwpm-core/src/discove
 
 To keep a 1.6 profile, make a new profile for 1.7 with **New profile**. See [[Profiles]].
 
+To play 1.6 and 1.7 without a new download each time you switch, store each version. See [[Game versions]].
+
 ## What is different on 1.7
 
 | | 1.6 | 1.7 |

@@ -14,6 +14,8 @@ Each profile shows how it treats its mods:
 
 Select **Play** to start the selected profile.
 
+**Game version** shows which RimWorld the profile starts: the Steam install, or a stored version. Select **Change…** to choose. See [[Game versions]].
+
 > [!WARNING]
 > RimWorld 1.7 clears a profile's mod list the first time the profile starts on 1.7. Keep separate profiles for 1.6 and 1.7. See [[RimWorld 1.7]]. <!-- SPEC.md:112; crates/rwpm/src/gui/text.rs:133-136 -->
 

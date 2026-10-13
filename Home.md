@@ -15,6 +15,7 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 7. [[Settings]]: game folder, Steam folder and profiles folder.
 8. [[Troubleshooting]]: messages, logs and how to remove the app.
 9. [[RimWorld 1.7]]: what changes on the new game version.
+10. [[Game versions]]: keep 1.6 and 1.7 side by side, without a new download each time.
 
 ## For developers
 

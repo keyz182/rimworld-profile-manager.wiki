@@ -10,6 +10,7 @@
 - [[Settings]]
 - [[Troubleshooting]]
 - [[RimWorld 1.7]]
+- [[Game versions]]
 
 **For developers**
 
