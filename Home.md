@@ -16,6 +16,7 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 8. [[Troubleshooting]]: messages, logs and how to remove the app.
 9. [[RimWorld 1.7]]: what changes on the new game version.
 10. [[Game versions]]: keep 1.6 and 1.7 side by side, without a new download each time.
+11. [[Backups]]: keep a safe copy of an OFFLINE profile, or move it to another computer.
 
 ## For developers
 
@@ -26,6 +27,7 @@ How the app works inside, for modders and developers:
 3. [[Doorstop and the payload]]: how the OFFLINE mods redirect is loaded on Linux and Windows, and on RimWorld 1.7.
 4. [[RimWorld startup]]: the parts of the game's start-up and restart that the app hooks into.
 5. [[Packaging and platforms]]: builds, Flatpak, AppImage, the installer, releases and RimSort.
+6. [[Backup files]]: the `.rimrim` file, the checks that restore makes, and how the file type is registered.
 
 ## Words this guide uses
 
@@ -36,3 +38,4 @@ How the app works inside, for modders and developers:
 | OFFLINE | The profile keeps private copies of its mods. Workshop updates do not change them. |
 | Default | The game as it is without this app: its usual saves and settings. Steam Cloud keeps syncing it. |
 | Freeze | Make private copies of a profile's mods, so the profile can be OFFLINE. |
+| Backup | One `.rimrim` file that holds an OFFLINE profile. Restore makes a new profile from it. |

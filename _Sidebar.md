@@ -11,6 +11,7 @@
 - [[Troubleshooting]]
 - [[RimWorld 1.7]]
 - [[Game versions]]
+- [[Backups]]
 
 **For developers**
 
@@ -19,3 +20,4 @@
 - [[Doorstop and the payload]]
 - [[RimWorld startup]]
 - [[Packaging and platforms]]
+- [[Backup files]]

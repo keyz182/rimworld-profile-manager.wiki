@@ -18,7 +18,8 @@ rwpm-<version>-<os>-x86_64/
 │   ├── font and icon licence texts
 │   └── crates/  (third-party Rust crate licences)
 ├── icons/                    (Linux only)
-└── install-desktop-entry.sh  (Linux only)
+├── install-desktop-entry.sh  (Linux only)
+└── rwpm-mime.xml             (Linux only: the .rimrim file type)
 ```
 
 <!-- scripts/package.sh:38-94, 128-131 -->
@@ -54,7 +55,7 @@ So the Linux `rwpm` must need glibc 2.28 or older. That is the base of Steam's s
 
 ### Linux desktop entry
 
-`install-desktop-entry.sh` adds a menu entry and icons below `${XDG_DATA_HOME:-~/.local/share}` for the current user. `--remove` takes them out. Run it again after moving the folder. <!-- packaging/linux/install-desktop-entry.sh:1-37 -->
+`install-desktop-entry.sh` adds a menu entry, icons and the `.rimrim` file type (`rwpm-mime.xml`) below `${XDG_DATA_HOME:-~/.local/share}` for the current user. The entry has `MimeType=application/x-rimrim;` and `Exec=… %f`. `--remove` takes everything out. Run it again after moving the folder. The script refreshes the desktop's type and menu caches when `update-mime-database` and `update-desktop-database` exist. <!-- packaging/linux/install-desktop-entry.sh; SPEC.md V83 --> See [[Backup files]].
 
 ## Launcher copies
 
@@ -133,7 +134,7 @@ Live test (v1.1.0 release AppImage, native Steam, OFFLINE profile, 2026-10-12): 
 `scripts/appimage.sh <unpacked linux bundle>`: <!-- scripts/appimage.sh:1-62 -->
 
 - downloads `appimagetool` 1.9.1 and the type2 runtime `20251108`, pinned by SHA-256, into `target/appimage-tools`;
-- copies the bundle to an AppDir, drops `install-desktop-entry.sh`, links `AppRun` → `rwpm`, adds an icon and `rwpm.desktop`;
+- copies the bundle to an AppDir, drops `install-desktop-entry.sh` and `rwpm-mime.xml`, links `AppRun` → `rwpm`, adds an icon and `rwpm.desktop` (with `MimeType` and `%f`), and puts the type definition in `usr/share/mime/packages/rwpm.xml`;
 - runs `appimagetool` with `APPIMAGE_EXTRACT_AND_RUN=1`, so the build machine needs no FUSE.
 
 Output: `target/dist/rwpm-<version>-x86_64.AppImage`. <!-- scripts/appimage.sh:58 -->
@@ -150,6 +151,7 @@ Output: `target/dist/rwpm-<version>-x86_64.AppImage`. <!-- scripts/appimage.sh:5
 | In-use check | before changing any file, checks that `rwpm.exe`, `payload\Rwpm.Payload.dll` and `payload\Rwpm.Payload.Hook.dll` can be opened for writing; else Retry/Cancel; silent mode exits with code 2 <!-- packaging/windows/rwpm.nsi:48-79 --> |
 | Old files on upgrade | `payload`, `doorstop`, `licenses` are emptied first, only if `rwpm.exe` is already there <!-- packaging/windows/rwpm.nsi:83-88 --> |
 | Uninstall | removes only what it installed; never touches app data or the game folder <!-- packaging/windows/rwpm.nsi:3-4, 105-118 --> |
+| File type | per user: `HKCU\Software\Classes\.rimrim` → `rwpm.backup`, with an icon and the open command `"rwpm.exe" "%1"`. Uninstall removes `.rimrim` only if it still names `rwpm.backup`. See [[Backup files]]. <!-- packaging/windows/rwpm.nsi; SPEC.md V83 --> |
 
 The payload dll is in the in-use check because the game holds it open while an OFFLINE profile runs. <!-- packaging/windows/rwpm.nsi:48-49 -->
 

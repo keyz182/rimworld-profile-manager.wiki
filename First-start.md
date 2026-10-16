@@ -26,3 +26,7 @@ The app looks for RimWorld through Steam.
 The new profile gets the mod list and settings of Default, so it starts with the mods you already use. Your saves stay in Default.
 
 To use the game as it is, select **Skip, use Default**.
+
+## Restore a backup on a new computer
+
+If you have a `.rimrim` backup, finish this setup first. Then select **Restore backup…** under the profile list. See [[Backups]]. A backup that you opened with a double-click before the setup is not kept.

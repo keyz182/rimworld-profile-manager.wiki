@@ -9,6 +9,7 @@ Pages in this section:
 - [[Doorstop and the payload]]: how OFFLINE profiles get their own Mods folder.
 - [[RimWorld startup]]: the parts of the game's startup that rwpm depends on.
 - [[Packaging and platforms]]: builds, Flatpak, AppImage, the Windows installer and RimSort.
+- [[Backup files]]: the `.rimrim` backup file, the checks that restore makes, and how the file type is registered.
 
 ## The short version
 

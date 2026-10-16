@@ -15,7 +15,7 @@ Get the newest release from the **Releases** page of this repository. Each relea
 2. Accept the licence and keep the folder, or choose a different one.
 3. Select **Install**, then **Finish** to start the app.
 
-The installer does not need administrator rights. It installs to `%LOCALAPPDATA%\Programs\RimWorld Profile Manager` and adds **RimWorld Profile Manager** to the Start menu.
+The installer does not need administrator rights. It installs to `%LOCALAPPDATA%\Programs\RimWorld Profile Manager` and adds **RimWorld Profile Manager** to the Start menu. It also makes `.rimrim` backup files open in the app (see [[Backups]]). The uninstaller removes that link.
 
 To update, run the setup file of the new version. It installs into the same folder. Close the app and RimWorld first. If one of them is open, the installer asks you to close it.
 
@@ -33,11 +33,13 @@ Do not move the folder after you set up Steam or RimSort. They point to `rwpm.ex
 
 The AppImage copies a small launcher into the app's data folder each time it starts. Steam and RimSort use that copy, so you can move or replace the AppImage file.
 
+`.rimrim` backup files open in the app when your AppImage tool (for example AppImageLauncher) adds it to your menu. See [[Backups]].
+
 ## Linux: tar.gz
 
 1. Extract the archive to a folder that you keep.
 2. Start `rwpm` in that folder.
-3. To add the app to your desktop menu, run `./install-desktop-entry.sh`. To remove the entry, run `./install-desktop-entry.sh --remove`.
+3. To add the app to your desktop menu, run `./install-desktop-entry.sh`. This also makes `.rimrim` backup files open in the app (see [[Backups]]). To remove the entry and the file type, run `./install-desktop-entry.sh --remove`.
 
 ## Where your data is
 
