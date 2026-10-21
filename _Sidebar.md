@@ -12,6 +12,7 @@
 - [[RimWorld 1.7]]
 - [[Game versions]]
 - [[Backups]]
+- [[Modpacks]]
 
 **For developers**
 
@@ -21,3 +22,4 @@
 - [[RimWorld startup]]
 - [[Packaging and platforms]]
 - [[Backup files]]
+- [[Modpack files]]

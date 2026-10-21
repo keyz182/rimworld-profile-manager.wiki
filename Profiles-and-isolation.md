@@ -59,6 +59,8 @@ copied_at = 2026-10-12T10:00:00Z
 
 The example values are illustrative. A newer `schema` or an unknown field is an error, not a silent skip.
 
+A profile that a modpack made also has a `[pack]` table and `schema = 3`. The profile folder then holds `pack.rimpack` and, with a cover, `cover.png`. See [[Modpack files]].
+
 A new profile gets its folder by an atomic `create_dir` on a free id. `profile.toml` is written last, so a half-made profile is never listed. <!-- crates/rwpm-core/src/profile/store.rs:188-207, 209-262 -->
 
 ## LIVE and OFFLINE

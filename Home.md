@@ -17,6 +17,7 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 9. [[RimWorld 1.7]]: what changes on the new game version.
 10. [[Game versions]]: keep 1.6 and 1.7 side by side, without a new download each time.
 11. [[Backups]]: keep a safe copy of an OFFLINE profile, or move it to another computer.
+12. [[Modpacks]]: share a mod list in one file, and reset a profile to its pack.
 
 ## For developers
 
@@ -28,6 +29,7 @@ How the app works inside, for modders and developers:
 4. [[RimWorld startup]]: the parts of the game's start-up and restart that the app hooks into.
 5. [[Packaging and platforms]]: builds, Flatpak, AppImage, the installer, releases and RimSort.
 6. [[Backup files]]: the `.rimrim` file, the checks that restore makes, and how the file type is registered.
+7. [[Modpack files]]: the `.rimpack` file, the cover, the checks that open makes, reset, and the offline question.
 
 ## Words this guide uses
 
@@ -39,3 +41,4 @@ How the app works inside, for modders and developers:
 | Default | The game as it is without this app: its usual saves and settings. Steam Cloud keeps syncing it. |
 | Freeze | Make private copies of a profile's mods, so the profile can be OFFLINE. |
 | Backup | One `.rimrim` file that holds an OFFLINE profile. Restore makes a new profile from it. |
+| Modpack | One `.rimpack` file that names the mods of a profile, with a description and a cover. It holds no mods. Opening it makes a new profile. |

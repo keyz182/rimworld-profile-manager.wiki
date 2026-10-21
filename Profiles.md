@@ -97,6 +97,8 @@ Select **More** for the other actions on the selected profile.
 | Open log | Opens the log of the last game. On RimWorld 1.7 the log is in the profile's `Logs` folder. |
 | Copy log for support | Copies versions and recent log lines, to paste into a bug report. |
 | Back up… | OFFLINE profiles only. Saves the profile in one `.rimrim` file. See [[Backups]]. |
+| Share as modpack… | Saves the mod list and what you tick in one `.rimpack` file. See [[Modpacks]]. |
+| Remove subscriptions from the pack | Only on a profile that a modpack subscribed you for. Unsubscribes from exactly those mods. See [[Modpacks]]. |
 | Remove from game folder | Windows only. Removes the loader file (`winhttp.dll`) from the RimWorld folder. OFFLINE profiles on RimWorld 1.6 then cannot start until you install it again. RimWorld 1.7 does not use this file. |
 | Delete… | Sends the profile to the recycle bin. You can get it back from there. |
 
