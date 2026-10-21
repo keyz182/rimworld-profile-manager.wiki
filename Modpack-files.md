@@ -21,17 +21,34 @@ An unknown field, or a `schema` newer than the app reads, is an error. <!-- crat
 
 | Field | Meaning |
 |---|---|
-| `schema` | `1`, or `2` when the pack has a cover. |
+| `schema` | `1`, `2` when the pack has a cover, or `3` when it lists single settings or creations. |
 | `created_at`, `rwpm_version` | When and by which version of the app the file was made. |
 | `name`, `description` | Text for people. At most 100 and 2000 characters. The description is Markdown source. |
 | `game_version`, `dlc` | The game version, and the package ids of the expansions the pack needs. |
 | `start_save`, `collection_url` | The save to start from, and a link to a Steam collection. |
 | `cover` | `"cover.png"` when the pack has a cover. Needs `schema = 2`. |
 | `uncompressed_bytes`, `entry_count` | Bytes of all files, and the number of entries, after `rimpack.toml`. The cover counts. Open enforces both. |
-| `includes` | `mod_settings`, `creations`, `game_settings` and the list of `saves`. |
+| `includes` | `mod_settings`, `creations`, `game_settings` and the list of `saves`. Schema 3 adds the optional `mod_settings_only` and `creations_only`. See below. |
 | `[[mods]]` | For each mod: `package_id`, `name`, and when known `workshop_id`, `url`, `time_updated`, `version`. At most 5000 mods. |
 
-The app writes the lowest schema that holds the content. A pack without a cover is schema 1, so builds from before covers still open it.
+The app writes the lowest schema that holds the content. A pack without a cover or a picked list is schema 1, so builds from before covers still open it.
+
+### Picked lists
+
+`mod_settings_only` and `creations_only` narrow a group that is ticked. <!-- crates/rwpm-core/src/modpack/file.rs; crates/rwpm-core/src/modpack/pack.rs -->
+
+| Field | Holds |
+|---|---|
+| `mod_settings_only` | Names of entries directly in `Config/`, for example `Mod_1235181370_DesignatorShapes.xml`. An entry can be a folder. |
+| `creations_only` | Paths below `SaveData/`, for example `Scenarios/Hard.rsc`. |
+
+Without a list, the group is whole. A list is checked when the file is read:
+
+- It needs `schema = 3` and its group ticked.
+- It is not empty, holds at most 5000 names, and each name is at most 512 characters.
+- No name is listed twice, and each one is inside its own group.
+
+The app does not write a list that names everything the group holds. Such a pack stays schema 1 or 2.
 
 ## The cover
 
@@ -54,7 +71,7 @@ A `.rimpack` file is made to be shared, so open treats it as untrusted. <!-- cra
 | A file below `SaveData/` has one of the extensions `xml`, `rsc`, `rid`, `xtp`, `json`, `txt`, `ini`, and the manifest lists it. | A library or a script in a pack. |
 | The declared bytes and entries. Open checks the free space first, stops as soon as the stream passes either number, and needs an exact match at the end. A ceiling of 8 GiB and 200,000 entries applies whatever the manifest says. | A tiny file that expands until the disk is full, and a truncated file. |
 | Files are created new. A repeated name is refused. | A later entry that overwrites an earlier one. |
-| The listed saves are the saves that are in the file. | A manifest that lies about its content. |
+| The listed saves are the saves that are in the file. The same holds for a picked list: the entries it names are the entries that are in the file. | A manifest that lies about its content. |
 | Every string is checked: no control characters, a length limit, links that are `http` or `https` only. | Text that later becomes a folder name, a command line or a link. |
 
 One bad entry refuses the whole open, and the new profile folder is removed. Open never writes a load order of its own. It extracts the one in the file.
