@@ -15,4 +15,4 @@ If you move the app, RimSort points to the old place. The profile's Health secti
 
 ## RimWorld 1.7
 
-RimSort can start a RimWorld 1.7 profile only if your RimSort version supports 1.7. RimSort 1.15.0 and older cannot start any 1.7 game. RimSort then says that it cannot validate the RimWorld executable. The fix is in [RimSort#2521](https://github.com/RimSort/RimSort/pull/2521). Use a RimSort version newer than 1.15.0. <!-- SPEC.md:59; SPEC.md:127 -->
+RimSort can start a RimWorld 1.7 profile only if your RimSort version supports 1.7. RimSort 1.15.0 and older cannot start any 1.7 game. RimSort then says that it cannot validate the RimWorld executable. The fix is in [RimSort#2521](https://github.com/RimSort/RimSort/pull/2521). Use a RimSort version newer than 1.15.0.

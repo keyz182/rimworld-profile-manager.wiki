@@ -2,7 +2,7 @@
 
 A backup puts an OFFLINE profile into one file. The file name ends in `.rimrim`. Use a backup to keep a safe copy of a profile, or to move a profile to another computer. Backups are in version 1.11.0 and later.
 
-A restore always makes a new profile. It never changes a profile that you already have. <!-- SPEC.md V76 -->
+A restore always makes a new profile. It never changes a profile that you already have.
 
 ## Make a backup
 
@@ -17,9 +17,9 @@ Close RimWorld first. Check the free space (see [Disk use](#disk-use)).
 
 The app writes the file in the background. The bar at the bottom shows the progress. Other changes wait until it ends.
 
-If something goes wrong, the app removes the half-written file. If a file with that name exists, it stays until the new backup is complete. <!-- SPEC.md V81 -->
+If something goes wrong, the app removes the half-written file. If a file with that name exists, it stays until the new backup is complete.
 
-Only OFFLINE profiles can be backed up. A LIVE profile uses your Steam Workshop mods and holds none of its own. To back one up, first freeze its mods (see [[Profiles]]). **Back up…** is not in the menu of LIVE profiles or of Default. <!-- SPEC.md §C backup -->
+Only OFFLINE profiles can be backed up. A LIVE profile uses your Steam Workshop mods and holds none of its own. To back one up, first freeze its mods (see [[Profiles]]). **Back up…** is not in the menu of LIVE profiles or of Default.
 
 ### What you can tick
 
@@ -51,7 +51,6 @@ A backup that holds game files holds RimWorld's own files. The app shows this no
 
 > This backup holds RimWorld's game files. Do not share it.
 
-<!-- SPEC.md V80 -->
 
 ## Game files
 
@@ -59,14 +58,14 @@ A backup can hold the game version that the profile plays. Restore treats it lik
 
 - **The computer has no game version with that name.** Restore stores it. The profile plays it.
 - **The computer has that game version.** Restore keeps its own copy and does not read the one in the backup. If the two copies differ, the app tells you.
-- **The backup holds game files for another system**, for example Windows files on a Linux computer. Restore does not store them. The profile still names that game version, so the app tells you to capture it or to choose another one. <!-- SPEC.md V78 -->
+- **The backup holds game files for another system**, for example Windows files on a Linux computer. Restore does not store them. The profile still names that game version, so the app tells you to capture it or to choose another one.
 - **The backup holds no game files, and the computer has no such game version.** The profile still names it. The app tells you to capture it or to choose another one.
 
-Restore never replaces a game version that is stored already. <!-- SPEC.md V77 -->
+Restore never replaces a game version that is stored already.
 
 ## Open a backup from your file manager
 
-Double-click a `.rimrim` file. The app opens with the question from **Restore backup…** on the screen. <!-- SPEC.md V83 -->
+Double-click a `.rimrim` file. The app opens with the question from **Restore backup…** on the screen.
 
 | System | How |
 |---|---|
@@ -82,13 +81,13 @@ If the app is already open, the file opens in a second window. Close the first w
 
 The file holds the mods and the settings, and the boxes that you tick. The app compresses the data. Mods and game files often compress little. Plan for the size of the profile, plus the size of the game if you tick the game files.
 
-The app checks the free space before it starts. It tells you if there is not enough. A restore needs the size that the file declares, plus 10 %. <!-- SPEC.md V75 -->
+The app checks the free space before it starts. It tells you if there is not enough. A restore needs the size that the file declares, plus 10 %.
 
 ## Known limits
 
-- A mods folder, a save folder or a log folder that holds a link cannot be backed up. A file whose name has `\` or `:` cannot be backed up either. The app names the files. <!-- SPEC.md V84 -->
+- A mods folder, a save folder or a log folder that holds a link cannot be backed up. A file whose name has `\` or `:` cannot be backed up either. The app names the files.
 - In the game files, a link that points outside the game folder is left out of the backup. Steam makes some of these on Linux. The app names them after the backup.
-- A backup cannot be larger than 128 GB, and cannot hold more than 2 million files and folders. <!-- SPEC.md V75 -->
+- A backup cannot be larger than 128 GB, and cannot hold more than 2 million files and folders.
 - The first-run setup comes first. When you start the app for the first time, finish the setup, then select **Restore backup…**. A backup that you opened with a double-click is not kept through the setup.
 
 ## What was tested

@@ -49,10 +49,10 @@ See [[Backups]] for how restore treats game files.
 
 ## The mod list is empty after I started RimWorld 1.7
 
-This is the game, not the app. The first time a profile starts on RimWorld 1.7, the game clears its mod list. A 1.6 mod list does not carry over to 1.7. <!-- SPEC.md:112; crates/rwpm/src/gui/text.rs:133-136 -->
+This is the game, not the app. The first time a profile starts on RimWorld 1.7, the game clears its mod list. A 1.6 mod list does not carry over to 1.7.
 
 - Keep separate profiles for 1.6 and 1.7.
-- If you pressed **Play** in Steam without this app's launch options, the game started Default. Default's mod list is then cleared too. <!-- SPEC.md:278 -->
+- If you pressed **Play** in Steam without this app's launch options, the game started Default. Default's mod list is then cleared too.
 
 See [[RimWorld 1.7]].
 
@@ -63,16 +63,16 @@ Each profile keeps a log of its last game.
 - **More → Open log** opens it.
 - **More → Copy log for support** copies the app version, the game version and the last log lines. Paste them into your bug report.
 
-Both use the log of the game version you have. <!-- SPEC.md:190 -->
+Both use the log of the game version you have.
 
 | Game | Profile log | Default log |
 |---|---|---|
 | RimWorld 1.6 | `<profile>/Player.log` | `<game save dir>/Player.log` |
 | RimWorld 1.7 | `<profile>/Logs/Player.log` | `<game save dir>/Logs/Player.log` |
 
-<!-- crates/rwpm-core/src/profile/store.rs:82-96; SPEC.md:190 -->
+<!-- crates/rwpm-core/src/profile/store.rs:82-96 -->
 
-On RimWorld 1.7, the log of the game before is `Player-prev.log` in the same `Logs` folder. <!-- SPEC.md:116 -->
+On RimWorld 1.7, the log of the game before is `Player-prev.log` in the same `Logs` folder.
 
 ## Remove the app
 

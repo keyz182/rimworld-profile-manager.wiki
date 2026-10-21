@@ -15,7 +15,7 @@ The **Health** section of a profile shows problems that the app finds. Each prob
 | Only the game's own content is turned on, while Default has more mods. | **Copy settings from…** See [[Profiles]]. |
 | Profiles also exist in another folder that this app does not use. | **Open that folder** |
 
-RimWorld 1.7 does not need the loader file, so the health check does not look for it there. <!-- SPEC.md:193; crates/rwpm-core/src/profile/health.rs:68 -->
+RimWorld 1.7 does not need the loader file, so the health check does not look for it there.
 
 ## Mod list
 

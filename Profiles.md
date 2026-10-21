@@ -19,7 +19,7 @@ Select **Play** to start the selected profile.
 Under the list, **Restore backup…** makes a new profile from a `.rimrim` backup file. See [[Backups]].
 
 > [!WARNING]
-> RimWorld 1.7 clears a profile's mod list the first time the profile starts on 1.7. Keep separate profiles for 1.6 and 1.7. See [[RimWorld 1.7]]. <!-- SPEC.md:112; crates/rwpm/src/gui/text.rs:133-136 -->
+> RimWorld 1.7 clears a profile's mod list the first time the profile starts on 1.7. Keep separate profiles for 1.6 and 1.7. See [[RimWorld 1.7]].
 
 ## Make a new profile
 
@@ -94,10 +94,10 @@ Select **More** for the other actions on the selected profile.
 | Rename… | Changes the profile's name. |
 | Open saves folder | Opens the profile's saves in your file manager. |
 | Copy settings from… | See [Copy settings into a profile](#copy-settings-into-a-profile). |
-| Open log | Opens the log of the last game. On RimWorld 1.7 the log is in the profile's `Logs` folder. <!-- SPEC.md:190 --> |
+| Open log | Opens the log of the last game. On RimWorld 1.7 the log is in the profile's `Logs` folder. |
 | Copy log for support | Copies versions and recent log lines, to paste into a bug report. |
-| Back up… | OFFLINE profiles only. Saves the profile in one `.rimrim` file. See [[Backups]]. <!-- SPEC.md V80 --> |
-| Remove from game folder | Windows only. Removes the loader file (`winhttp.dll`) from the RimWorld folder. OFFLINE profiles on RimWorld 1.6 then cannot start until you install it again. RimWorld 1.7 does not use this file. <!-- SPEC.md:193 --> |
+| Back up… | OFFLINE profiles only. Saves the profile in one `.rimrim` file. See [[Backups]]. |
+| Remove from game folder | Windows only. Removes the loader file (`winhttp.dll`) from the RimWorld folder. OFFLINE profiles on RimWorld 1.6 then cannot start until you install it again. RimWorld 1.7 does not use this file. |
 | Delete… | Sends the profile to the recycle bin. You can get it back from there. |
 
 ![Delete a profile](images/confirm-delete.png)
