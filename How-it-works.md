@@ -132,25 +132,45 @@ RimWorld 1.7 (Waylith). Steam's wrapper chain stays as given, because the env pa
 
 If the hook file is missing, an OFFLINE launch is refused. A LIVE launch still starts without the hook, and its log then goes to Default's `Logs/` folder.
 
-## One binary, three modes
+## One binary, several modes
 
-The `rwpm` binary decides its mode from its arguments and environment. <!-- crates/rwpm/src/main.rs:19-43 -->
+The `rwpm` binary decides its mode from its arguments and environment. <!-- crates/rwpm/src/main.rs:70-96 -->
 
 | Invocation | Mode |
 |---|---|
 | no arguments | GUI (iced) |
+| `<file>.rimrim`, `<file>.rimpack` (an existing file) | GUI, with that file to open (see below) |
 | `run …` | launch wrapper |
+| `mcp` | MCP server on standard input and output (see [[MCP]]) <!-- crates/rwpm/src/mcp/mod.rs --> |
 | `--version`, `-V` | print version |
+| `--help`, `-h` | print the usage |
 | `RWPM_RESTART` set and first arg is not a subcommand | restart trampoline (Linux OFFLINE, 1.6) <!-- crates/rwpm/src/restart.rs:18-26 --> |
 
 On Windows the binary is built as a GUI program, so it opens no console window. Problems from `rwpm run` go to `<profile>/rwpm.log`. <!-- crates/rwpm/src/main.rs:3-6 -->
+
+## One window per user
+
+Only one GUI window runs per user. A later launch hands what it was asked to do to the open window and exits: come to the front, or open a `.rimrim` or `.rimpack` file. The code is in `instance.rs`. <!-- crates/rwpm/src/main.rs:50; crates/rwpm/src/instance.rs -->
+
+| Part | How it works |
+|---|---|
+| Socket | A Unix socket at `$XDG_RUNTIME_DIR/rwpm.sock` (the app's data folder when that is not set), or on Windows the named pipe `rwpm-<USERNAME>`. <!-- crates/rwpm/src/instance.rs:93 --> |
+| Request | One line: `focus`, or `open<TAB><absolute path>`. A path with a line break is not sent. The window answers `ok` once it has queued the request. A launch waits 2 seconds for that answer. <!-- crates/rwpm/src/instance.rs:118 --> |
+| Checks | The window runs the same checks as for a command-line file: the path must be absolute and name an existing `.rimrim` or `.rimpack` file. A line is at most 8192 bytes. |
+| Claim | A launch first tries to hand over. If nobody answers, it takes the socket and becomes the window. If it loses a race for the socket, a second pass finds the winner. <!-- crates/rwpm/src/instance.rs:188 --> |
+| Stale socket | A socket file that nobody answers on for 300 ms is the leftover of a crash. It is replaced. A clean exit removes the file, so the next launch does not wait. <!-- crates/rwpm/src/instance.rs:55,150,259 --> |
+| Busy window | The window raises itself. It opens the file only if first-run setup, a dialog and a job are all absent. Otherwise it keeps its work and shows a notice. <!-- crates/rwpm/src/gui/handoff.rs:12-28 --> |
+| After an update | `self_update::spawn` sets `RWPM_AFTER_UPDATE=1` on the new app. The old window is still closing and still holds the socket, so the new app does not hand over to it. It asks for the socket again every second until the old window is gone. <!-- crates/rwpm-core/src/self_update.rs:254-257; crates/rwpm/src/instance.rs:248 --> |
+
+If anything here fails, the launch opens a window, as it did before this feature. The Windows pipe uses the default security of a named pipe, so another user on the same computer could reach it. rwpm is a single-user desktop tool, and the worst case is a confirmation question in the window. This risk is accepted.
 
 ## Crate layout
 
 | Crate | Role |
 |---|---|
 | `rwpm-core` (lib) | All logic. Profiles, launch plans, mod index, discovery, consent, RimSort export, Windows loader, Flatpak and AppImage support. |
-| `rwpm` (bin) | Thin front ends: the iced 0.14 GUI (`gui/`), `rwpm run` (`run.rs`), the OFFLINE guard dialog (`guard.rs`) and the restart trampoline (`restart.rs`). <!-- crates/rwpm/src/main.rs:8-11; crates/rwpm/Cargo.toml --> |
+| `rwpm` (bin) | Thin front ends: the iced 0.14 GUI (`gui/`), `rwpm run` (`run.rs`), the MCP server (`mcp/`), the one-window-per-user socket (`instance.rs`), the OFFLINE guard dialog (`guard.rs`) and the restart trampoline (`restart.rs`). <!-- crates/rwpm/src/main.rs:8-14; crates/rwpm/Cargo.toml --> |
+| `rwpm-steam` (bin) | A separate helper that asks the running Steam client to download, subscribe to or unsubscribe from Workshop mods. It is a separate program because Valve's library must sit beside any program that links it, and `rwpm` never links it. <!-- crates/rwpm-steam/src/main.rs:1-8 --> |
 | `payload/Rwpm.Payload` (C#) | `Rwpm.Payload.dll`, net48, entry `Doorstop.Entrypoint.Start`, no game references. RimWorld 1.6. |
 | `payload/Rwpm.Payload.Hook` (C#) | `Rwpm.Payload.Hook.dll`, net6.0, startup hook `StartupHook.Initialize`, no game references. RimWorld 1.7. |
 | `payload/Shared` (C#) | `ModsRedirect.cs`, the mods-folder redirect that both payloads compile in. <!-- payload/Shared/ModsRedirect.cs:1-3; payload/Rwpm.Payload.Hook/Rwpm.Payload.Hook.csproj:17 --> |
@@ -168,8 +188,12 @@ Main `rwpm-core` modules:
 | `consent` | Records consent for writes outside the tool's folders. |
 | `rimsort` | RimSort instance export and launch lines. |
 | `flatpak`, `appimage`, `paths` | Layout and launcher-copy logic. |
+| `backup`, `modpack` | The `.rimrim` and `.rimpack` files. See [[Backup files]] and [[Modpack files]]. |
+| `fetch`, `steamcmd` | Get the missing mods of a modpack: through the `rwpm-steam` helper, or with Valve's steamcmd. |
+| `http` | The one small GET helper that every download shares: a size cap, a timeout, and HTTPS only. |
+| `update_check`, `self_update`, `install_kind` | Look for a newer release, and download, check and install it. See [[Packaging and platforms]]. |
 
-<!-- crates/rwpm-core/src/lib.rs:5-18 -->
+<!-- crates/rwpm-core/src/lib.rs:5-27 -->
 
 ## Where data lives
 
@@ -209,7 +233,7 @@ Files in each profile folder `<profiles root>/<profile-id>/`:
 
 ## Things rwpm does not do
 
-- It does not call the Steam Workshop API or steamcmd.
+- It does not call the Steam Workshop web API. It fetches the missing mods of a modpack only when you ask, through the Steam client (the `rwpm-steam` helper) or with steamcmd. <!-- crates/rwpm-core/src/fetch.rs:1-7 -->
 - It does not edit the load order or `activeMods`. RimSort or the in-game mod menu own that. The OFFLINE guard's "Turn off" is the one exception, and it only removes ids the player chose to drop.
 - It does not ship Harmony.
-- macOS is not supported in v1.
+- It does not yet finish the job on macOS. A macOS build exists, but double-click open and **Install update** are not ready there (see [[Packaging and platforms]]).

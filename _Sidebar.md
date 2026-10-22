@@ -8,11 +8,13 @@
 - [[RimSort]]
 - [[Health and mod list]]
 - [[Settings]]
+- [[Updates]]
 - [[Troubleshooting]]
 - [[RimWorld 1.7]]
 - [[Game versions]]
 - [[Backups]]
 - [[Modpacks]]
+- [[MCP]]
 
 **For developers**
 

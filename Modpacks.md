@@ -15,6 +15,8 @@ Close RimWorld first. Start the game once with the profile, so that it has a mod
 3. Type a description, choose a cover picture and add a link to a Steam collection if you want. All three are optional.
 4. Select **Share**. Choose a name and a folder for the file.
 
+![Share as a modpack](images/share-dialog.png)
+
 The app writes the file in the background. If something goes wrong, the app removes the half-written file.
 
 ### What you can tick
@@ -69,9 +71,11 @@ A file that is not plain data is not put in the modpack. A mod that the app cann
 
 ## Open a modpack
 
-1. Under the profile list, select **Open modpack…**. Choose the `.rimpack` file. On Windows (installer) and Linux you can also double-click the file.
+1. Under the profile list, select **Open modpack…**. Choose the `.rimpack` file. On Windows (installer) and Linux you can also double-click the file. If the app is already open, the file opens in that window.
 2. Read the question. It shows the cover and the description of the pack. Change the name of the new profile if you want.
 3. Select **Restore**.
+
+![Open a modpack](images/open-pack-dialog.png)
 
 The question shows the mods in three lists:
 

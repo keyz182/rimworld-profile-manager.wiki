@@ -4,7 +4,7 @@ This page covers how rwpm is built and shipped, how it adapts to Flatpak Steam a
 
 ## The bundle
 
-`scripts/package.sh linux|windows` builds one bundle per OS. <!-- scripts/package.sh:1-4 -->
+`scripts/package.sh linux|windows|macos` builds one bundle per OS. <!-- scripts/package.sh:1-4 -->
 
 ```
 rwpm-<version>-<os>-x86_64/
@@ -159,6 +159,34 @@ The uninstall confirm page tells the player to run "Remove from game folder" in 
 
 VM test 2026-10-12: install, upgrade, custom folder, in-use refuse and uninstall (32 checks) passed; an e2e Restart from an app path with spaces passed.
 
+## deb, rpm and AUR
+
+The Linux bundle also becomes a `.deb` and an `.rpm`. `scripts/deb-rpm.sh` stages the bundle, sets the version and runs nfpm with `packaging/linux/nfpm.yaml`. <!-- scripts/deb-rpm.sh; packaging/linux/nfpm.yaml:1-5 --> The app goes in `/opt/rwpm`, because it finds `payload/` and `doorstop/` beside its own file. `/usr/bin/rwpm` links to it. The packages add a menu entry, icons and the `.rimrim` and `.rimpack` file types. They are not signed.
+
+Two AUR packages use the same layout: `rwpm-bin` installs the release tarball and `rwpm` builds the source of the release tag. The `PKGBUILD` files in `packaging/aur/` are templates. `scripts/aur.sh <version> --push` sets their version and checksums at each release. <!-- packaging/aur/README.md:1-20 -->
+
+## Self-update
+
+The app can look for a newer release and, for some installs, install it. It is off until the player turns it on. See [[Updates]] for what the player sees.
+
+| Step | What happens |
+|---|---|
+| Check | `update_check` asks GitHub for the latest release on the chosen schedule (`Frequency`: Off, Daily, Weekly, Monthly) and remembers what was dismissed. The request goes through the shared HTTPS-only `http` helper. <!-- crates/rwpm-core/src/update_check.rs:38-65,284 --> |
+| Kind | `install_kind` reads where the program runs to work out how this copy was installed. A copy owned by a package manager only tells the player about an update. `can_install` is true only when the kind can replace its own files and the release has the asset for that kind and a `SHA256SUMS` file. <!-- crates/rwpm-core/src/self_update.rs:114 --> |
+| Download | **Install update** calls `download`. It saves the file in a `.rwpm-update` folder next to the install and checks it against the line for that file in `SHA256SUMS`. Nothing changes yet. <!-- crates/rwpm-core/src/self_update.rs:23-25,123 --> |
+| Apply | **Restart now** calls `apply`, which puts the new files in place and says what to start next (a `Handoff`: program and arguments). The window refuses while a job or the game runs. <!-- crates/rwpm-core/src/self_update.rs:233; crates/rwpm/src/gui/updates.rs:165 --> |
+| Start | `spawn` starts the handoff with `RWPM_AFTER_UPDATE=1` and the window exits. The variable stops the new app from handing its launch to the closing window (see [[How it works]], "One window per user"). <!-- crates/rwpm-core/src/self_update.rs:254-257 --> |
+| Clean up | At start, `cleanup` removes what an earlier update left behind. <!-- crates/rwpm-core/src/self_update.rs:320 --> |
+
+What `apply` does for each kind of install:
+
+| Install | Apply |
+|---|---|
+| AppImage | Replaces the `.AppImage` file. |
+| Portable (`.zip`, `.tar.gz`) | Replaces the files in the folder, and puts the old ones back if any step fails. There is no button if the folder is read-only. |
+| Windows installer | The handoff is the new setup program, started with `/S /RELAUNCH`. It waits up to 30 seconds for the closing app, installs, and starts rwpm again, whether or not the install worked. <!-- packaging/windows/rwpm.nsi:77-92 --> |
+| Package manager (AUR, deb, rpm) and macOS | `Error::Unsupported`: there is no button. The banner points to the package manager or the release page. |
+
 ## Release pipeline
 
 Commits follow Conventional Commits. They are checked on pull requests and by a local `commit-msg` hook (`cog verify`).
@@ -172,20 +200,24 @@ flowchart LR
     A[push to main] --> B[CI]
     B -->|green| C[plan: cog bump --auto --dry-run]
     C -->|no feat/fix| Z[stop]
-    C -->|vX.Y.Z| D1[build linux: package.sh + appimage.sh]
+    C -->|vX.Y.Z| D1[build linux: package.sh + appimage.sh + deb-rpm.sh]
     C -->|vX.Y.Z| D2[build windows: package.sh + installer.sh]
+    C -->|vX.Y.Z| D3[build macos: package.sh]
     D1 --> E[publish]
     D2 --> E
+    D3 --> E
     E --> F[cog bump --auto: commit + tag + CHANGELOG]
     F --> G[git push --atomic main + tag]
-    G --> H[gh release create with all bundles]
+    G --> H[gh release create with all bundles + SHA256SUMS]
+    H --> I[aur: update the AUR packages]
 ```
 
 1. **plan** works out the next version with `cog bump --auto --dry-run`. If there is no `feat`/`fix` since the last tag, nothing is released. <!-- .github/workflows/release.yml:29-70 -->
-2. **build** runs Linux and Windows in parallel (matrix). It writes the planned version into `Cargo.toml` first, so bundle names match. The soldier toolchain and build are cached (key: `rust-toolchain.toml`, `Cargo.lock`, `scripts/package.sh`); Windows uses `Swatinem/rust-cache`. <!-- .github/workflows/release.yml:72-137 -->
-3. **publish** runs `cog bump --auto` (bump commit, tag, `CHANGELOG.md`), checks the tag matches the plan, then pushes the commit and tag in one `git push --atomic`. That push fails if `main` moved on. It then creates the GitHub Release with every bundle. <!-- .github/workflows/release.yml:139-184 -->
+2. **build** runs Linux, Windows and macOS (a `macos-14` runner) in parallel (matrix). It writes the planned version into `Cargo.toml` first, so bundle names match. The soldier toolchain and build are cached (key: `rust-toolchain.toml`, `Cargo.lock`, `scripts/package.sh`); Windows uses `Swatinem/rust-cache`. <!-- .github/workflows/release.yml:72-137 -->
+3. **publish** runs `cog bump --auto` (bump commit, tag, `CHANGELOG.md`), checks the tag matches the plan, then pushes the commit and tag in one `git push --atomic`. That push fails if `main` moved on. It then writes a `SHA256SUMS` file over every file and checks it, and creates the GitHub Release with every bundle and that file. The in-app updater checks its downloads against `SHA256SUMS`. <!-- .github/workflows/release.yml:139-184,209-215 -->
+4. **aur** runs after the release. It moves the two AUR packages to the new version with `scripts/aur.sh <version> --push`. It does nothing until the `AUR_SSH_KEY` secret exists, and a failure here never touches the release. <!-- .github/workflows/release.yml:224-255 -->
 
-All bundles are built before anything is pushed. Release assets: Linux `.tar.gz` and `.AppImage`; Windows `.zip` and `-setup.exe`. <!-- .github/workflows/release.yml:129-137 --> A manual run with an existing tag re-publishes that version without a bump. <!-- .github/workflows/release.yml:10-14, 53-57 -->
+All bundles are built before anything is pushed. Release assets: Linux `.tar.gz`, `.AppImage`, `.deb` and `.rpm`; Windows `.zip` and `-setup.exe`; macOS `-macos-arm64.zip`; and `SHA256SUMS`. <!-- .github/workflows/release.yml:129-137,147-151,159-168 --> A manual run with an existing tag re-publishes that version without a bump. <!-- .github/workflows/release.yml:10-14, 53-57 -->
 
 Actions are pinned by SHA.
 
@@ -229,4 +261,12 @@ One function, `rimsort::runs_profile`, decides whether an instance belongs to a 
 
 ## macOS
 
-Not supported in v1. Open questions for a later version: Doorstop under SIP, entitlements, signing.
+Each release has `rwpm-<version>-macos-arm64.zip`, built on a `macos-14` (Apple silicon) runner. It holds `RimWorld Profile Manager.app`, with `payload/` and `doorstop/` inside it. `PayloadFiles::beside` finds them from the app folder. The script writes `Info.plist` and signs the bundle ad hoc (`codesign --deep`), then zips it with `ditto`. There is no bundle icon yet. <!-- scripts/package.sh:84-89,165,175-213 -->
+
+Parts that are not ready on macOS:
+
+- `.rimrim` and `.rimpack` files do not open by double-click. Finder gives an opened file to an app as an Apple Event, and the app does not handle that event. Tracked in [issue #34](https://github.com/keyz182/rimworld-profile-manager/issues/34).
+- There is no **Install update** button. The banner points to the release page (see [[Updates]]).
+- steamcmd needs Rosetta 2 (see [[Modpacks]]).
+
+The app is signed ad hoc only. Doorstop under SIP and entitlements were open questions when macOS was out of scope. This page records no answer to them.

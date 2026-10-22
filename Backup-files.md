@@ -79,7 +79,7 @@ Headers carry no owner, group or user name, because the file may be shared. The 
 | AppImage | The desktop file has the same `MimeType` and `%f`. The AppDir holds `usr/share/mime/packages/rwpm.xml` for the player's AppImage tool. <!-- scripts/appimage.sh --> |
 | macOS | Nothing yet. Finder gives an opened file to an app as an Apple Event, not as a command-line argument, and the app does not handle that event. Tracked in [issue #34](https://github.com/keyz182/rimworld-profile-manager/issues/34). |
 
-`rwpm <file>.rimrim` opens the window on the Restore question. Only an existing file whose name ends in `.rimrim` counts. Any other word is still an unknown command. <!-- crates/rwpm/src/main.rs --> A second window is allowed. `run.lock` and the id claim keep two restores apart. First-run setup takes over the start-up file.
+`rwpm <file>.rimrim` opens the window on the Restore question. Only an existing file whose name ends in `.rimrim` counts. Any other word is still an unknown command. <!-- crates/rwpm/src/main.rs --> With a window already open, the file goes to that window instead (see [[How it works]], "One window per user"), and no second window opens. A window that is busy keeps its work and shows a notice. `run.lock` and the id claim still keep two restores apart. First-run setup takes over the start-up file.
 
 ## Where the code is
 
