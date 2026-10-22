@@ -1,27 +1,36 @@
 **RimWorld Profile Manager**
 
 - [[Home]]
+
+**Start here**
+
 - [[Install]]
 - [[First start]]
+
+**Do a task**
+
 - [[Profiles]]
 - [[Play from Steam]]
 - [[RimSort]]
-- [[Health and mod list]]
-- [[Settings]]
 - [[Updates]]
-- [[Troubleshooting]]
-- [[RimWorld 1.7]]
 - [[Game versions]]
 - [[Backups]]
 - [[Modpacks]]
 - [[MCP]]
 
-**For developers**
+**Look it up**
 
+- [[Settings]]
+- [[Health and mod list]]
+- [[Troubleshooting]]
+- [[Backup files]]
+- [[Modpack files]]
+
+**Understand it**
+
+- [[RimWorld 1.7]]
 - [[How it works]]
 - [[Profiles and isolation]]
 - [[Doorstop and the payload]]
 - [[RimWorld startup]]
 - [[Packaging and platforms]]
-- [[Backup files]]
-- [[Modpack files]]

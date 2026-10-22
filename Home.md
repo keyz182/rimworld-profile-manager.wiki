@@ -4,34 +4,40 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 
 ![The main window](images/main-default.png)
 
-## Pages
+## Start here
 
-1. [[Install]]: get the app on Windows, Linux or a Mac, and which file to pick.
-2. [[First start]]: find the game and make your first profile.
-3. [[Profiles]]: LIVE, OFFLINE and Default, and how to make, copy and delete profiles.
-4. [[Play from Steam]]: start a profile with Steam's Play button.
-5. [[RimSort]]: start profiles from RimSort.
-6. [[Health and mod list]]: find and fix problems in a profile.
-7. [[Settings]]: game folder, Steam folder, profiles folder and the update check.
-8. [[Updates]]: find out when a new version is out, and install it from the app.
-9. [[Troubleshooting]]: messages, logs and how to remove the app.
-10. [[RimWorld 1.7]]: what changes on the new game version.
-11. [[Game versions]]: keep 1.6 and 1.7 side by side, without a new download each time.
-12. [[Backups]]: keep a safe copy of an OFFLINE profile, or move it to another computer.
-13. [[Modpacks]]: share a mod list in one file, and reset a profile to its pack.
-14. [[MCP]]: let an AI agent look at your profiles and make, copy and rename them.
+- [[Install]]: get the app on Windows, Linux or a Mac, and which file to pick.
+- [[First start]]: find the game and make your first profile.
 
-## For developers
+## Do a task
 
-How the app works inside, for modders and developers:
+- [[Profiles]]: make, copy, freeze and delete profiles.
+- [[Play from Steam]]: start a profile with Steam's Play button.
+- [[RimSort]]: start profiles from RimSort.
+- [[Updates]]: find out when a new version is out, and install it from the app.
+- [[Game versions]]: keep 1.6 and 1.7 side by side, without a new download each time.
+- [[Backups]]: keep a safe copy of an OFFLINE profile, or move it to another computer.
+- [[Modpacks]]: share a mod list in one file, and reset a profile to its pack.
+- [[MCP]]: let an AI agent look at your profiles and make, copy and rename them.
 
-1. [[How it works]]: the end-to-end flow, the code layout, and how one window serves every launch.
-2. [[Profiles and isolation]]: save folders, LIVE and OFFLINE, freezing, the launch guard.
-3. [[Doorstop and the payload]]: how the OFFLINE mods redirect is loaded on Linux and Windows, and on RimWorld 1.7.
-4. [[RimWorld startup]]: the parts of the game's start-up and restart that the app hooks into.
-5. [[Packaging and platforms]]: builds, Flatpak, AppImage, the installer, deb, rpm and AUR packages, macOS, self-update, releases and RimSort.
-6. [[Backup files]]: the `.rimrim` file, the checks that restore makes, and how the file type is registered.
-7. [[Modpack files]]: the `.rimpack` file, the cover, the checks that open makes, reset, and the offline question.
+## Look it up
+
+- [[Settings]]: game folder, Steam folder, profiles folder and the update check.
+- [[Health and mod list]]: what the health checks and the mod list show.
+- [[Troubleshooting]]: messages, logs and how to remove the app.
+- [[Backup files]]: the `.rimrim` file, the checks that restore makes, and how the file type is registered.
+- [[Modpack files]]: the `.rimpack` file, the cover, the checks that open makes, reset, and the offline question.
+
+## Understand it
+
+- [[RimWorld 1.7]]: what changes on the new game version.
+- [[How it works]]: the end-to-end flow, the code layout, and how one window serves every launch.
+- [[Profiles and isolation]]: save folders, LIVE and OFFLINE, freezing, the launch guard.
+- [[Doorstop and the payload]]: how the OFFLINE mods redirect is loaded on Linux and Windows, and on RimWorld 1.7.
+- [[RimWorld startup]]: the parts of the game's start-up and restart that the app hooks into.
+- [[Packaging and platforms]]: builds, Flatpak, AppImage, the installer, deb, rpm and AUR packages, macOS, self-update, releases and RimSort.
+
+The last five pages are for modders and developers.
 
 ## Words this guide uses
 
