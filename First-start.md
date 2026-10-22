@@ -1,6 +1,6 @@
 # First start
 
-The first time the app starts, it asks two questions.
+The first time the app starts, it asks two questions. Then you start your first game.
 
 ## Step 1: find RimWorld
 
@@ -26,6 +26,23 @@ The app looks for RimWorld through Steam.
 The new profile gets the mod list and settings of Default, so it starts with the mods you already use. Your saves stay in Default.
 
 To use the game as it is, select **Skip, use Default**.
+
+## Step 3: play
+
+1. In the profile list, select your new profile.
+2. Select **Play**. RimWorld starts with that profile.
+3. Play, then close RimWorld.
+
+![The main window](images/main-default.png)
+
+The profile now has its own saves and settings. Playing it never changes another profile.
+
+## What next
+
+- To start the profile from Steam's **Play** button, see [[Play from Steam]].
+- To start it from RimSort, see [[RimSort]].
+- To find and fix problems, see [[Health and mod list]].
+- To make more profiles, see [[Profiles]].
 
 ## Restore a backup on a new computer
 
