@@ -30,7 +30,7 @@ The app could not use the file that you chose for **Restore backup…**. The mes
 
 ### A backup cannot hold links or special files
 
-The message reads "a backup cannot hold links or special files, but the profile has: …". **Back up…** found a link (a file that points to another file) or a special file in the mods, the saves or the logs of the profile. The message names up to five of them. Replace each link with a real copy, or delete it. Then back up again. See [Known limits](Backups#known-limits).
+The message reads "a backup cannot hold links or special files, but the profile has: …". **Back up…** found a link (a file that points to another file) or a special file in the mods, the saves or the logs of the profile. The message names up to five of them. Replace each link with a real copy, or delete it. Then back up again. See [Known limits](Backup-reference#known-limits).
 
 ### Not enough room in …
 

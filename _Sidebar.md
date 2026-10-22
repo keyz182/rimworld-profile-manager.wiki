@@ -22,6 +22,7 @@
 
 - [[Settings]]
 - [[Health and mod list]]
+- [[Game versions reference]]
 - [[Troubleshooting]]
 - [[Backup reference]]
 - [[Backup files]]
