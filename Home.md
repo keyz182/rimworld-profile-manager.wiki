@@ -26,6 +26,7 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 - [[Health and mod list]]: what the health checks and the mod list show.
 - [[Game versions reference]]: disk use, where the versions are kept, limits and what was tested.
 - [[Troubleshooting]]: messages, logs and how to remove the app.
+- [[Profile files reference]]: what a profile isolates, `profile.toml`, `last-run.toml`, the launch guard and the copy groups.
 - [[Packaging reference]]: the bundle, the Windows installer, the Flatpak layouts and the RimSort fields.
 - [[Release process]]: how a release is built and published.
 - [[Backup reference]]: the boxes, game files in a backup, the file-manager set-up, disk use and limits.
