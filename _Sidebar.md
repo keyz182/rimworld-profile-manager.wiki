@@ -24,6 +24,7 @@
 - [[Health and mod list]]
 - [[Troubleshooting]]
 - [[Backup files]]
+- [[Modpack reference]]
 - [[Modpack files]]
 
 **Understand it**
