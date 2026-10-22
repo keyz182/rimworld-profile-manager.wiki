@@ -24,6 +24,8 @@
 - [[Health and mod list]]
 - [[Game versions reference]]
 - [[Troubleshooting]]
+- [[Packaging reference]]
+- [[Release process]]
 - [[Backup reference]]
 - [[Backup files]]
 - [[Modpack reference]]

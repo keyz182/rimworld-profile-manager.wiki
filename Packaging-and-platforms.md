@@ -4,44 +4,9 @@ This page covers how rwpm is built and shipped, how it adapts to Flatpak Steam a
 
 ## The bundle
 
-`scripts/package.sh linux|windows|macos` builds one bundle per OS. <!-- scripts/package.sh:1-4 -->
+Every OS has one bundle. Its layout and build steps are in [[Packaging reference]]. The folder layout is part of the contract: `rwpm` finds the payloads and Doorstop beside its own executable.
 
-```
-rwpm-<version>-<os>-x86_64/
-├── rwpm  (rwpm.exe on Windows)
-├── payload/Rwpm.Payload.dll       (RimWorld 1.6)
-├── payload/Rwpm.Payload.Hook.dll  (RimWorld 1.7 startup hook)
-├── doorstop/libdoorstop.so  (winhttp.dll on Windows)
-├── LICENSE
-├── licenses/
-│   ├── UnityDoorstop-LGPL-2.1.txt
-│   ├── font and icon licence texts
-│   └── crates/  (third-party Rust crate licences)
-├── icons/                    (Linux only)
-├── install-desktop-entry.sh  (Linux only)
-└── rwpm-mime.xml             (Linux only: the .rimrim file type)
-```
-
-<!-- scripts/package.sh:38-94, 128-131 -->
-
-Output: `target/dist/rwpm-<version>-linux-x86_64.tar.gz` or `…-windows-x86_64.zip`. <!-- scripts/package.sh:4, 96-99 -->
-
-`rwpm` finds the payloads and Doorstop beside its own executable: `<exe dir>/payload/Rwpm.Payload.dll`, `<exe dir>/payload/Rwpm.Payload.Hook.dll` and `<exe dir>/doorstop/`. <!-- crates/rwpm-core/src/launch.rs:68-73 --> <!-- crates/rwpm/src/run.rs:255-264; crates/rwpm-core/src/launch.rs:54-63 --> The folder layout is therefore part of the contract.
-
-Build steps:
-
-| Step | Detail |
-|---|---|
-| Rust binary, Linux | built inside Valve's Steam Runtime **soldier** SDK container, pinned by digest (see below) <!-- scripts/package.sh:9-11, 43-54 --> |
-| Rust binary, Windows | cross-built with `x86_64-pc-windows-gnu` (mingw) <!-- scripts/package.sh:21-28, 72-75; rust-toolchain.toml --> |
-| Payload | `dotnet build payload/Rwpm.Payload -c Release` <!-- scripts/package.sh:77-78 --> |
-| 1.7 startup hook | `dotnet build payload/Rwpm.Payload.Hook -c Release`. Every bundle has it, because the launcher copy needs it. <!-- scripts/package.sh:128-131 --> |
-| UnityDoorstop | copied from `vendor/unitydoorstop/4.5.0` after `sha256sum -c SHA256SUMS` <!-- scripts/package.sh:80-81 --> |
-| Licences | rwpm MIT, UnityDoorstop LGPL-2.1, fonts, and every Rust crate's licence (`scripts/third_party.py`) <!-- scripts/package.sh:83-94 --> |
-
-The workspace forbids `unsafe` Rust and denies all clippy lints. Release binaries are stripped. <!-- Cargo.toml:12-19 -->
-
-### glibc 2.28 (soldier build)
+## Why the Linux build uses glibc 2.28
 
 A Linux bundle built on a current distro once linked newer glibc symbol versions (`GLIBC_2.44`). It then failed on an Ubuntu 26.04 host with "GLIBC_2.44 not found".
 
@@ -53,7 +18,7 @@ So the Linux `rwpm` must need glibc 2.28 or older. That is the base of Steam's s
 2. installs rustup in a cache folder inside the container if needed, using the toolchain pinned in `rust-toolchain.toml` (1.97.0); <!-- scripts/package.sh:43-54; rust-toolchain.toml -->
 3. runs `objdump -T` on the result and fails if any `GLIBC_x.y` symbol is newer than 2.28. <!-- scripts/package.sh:56-65 -->
 
-### Linux desktop entry
+## Linux desktop entry
 
 `install-desktop-entry.sh` adds a menu entry, icons and the `.rimrim` file type (`rwpm-mime.xml`) below `${XDG_DATA_HOME:-~/.local/share}` for the current user. The entry has `MimeType=application/x-rimrim;` and `Exec=… %f`. `--remove` takes everything out. Run it again after moving the folder. The script refreshes the desktop's type and menu caches when `update-mime-database` and `update-desktop-database` exist. <!-- packaging/linux/install-desktop-entry.sh --> See [[Backup files]].
 
@@ -90,20 +55,7 @@ Facts from a VM test (Ubuntu 26.04, Flatpak Steam 1.0.0.87, RimWorld 1.6.4871 re
 
 ### Layout choice
 
-rwpm picks one layout per process: <!-- crates/rwpm-core/src/paths.rs:11-56 -->
-
-| Situation | Layout |
-|---|---|
-| inside a Flatpak sandbox (`/.flatpak-info` exists), or Windows | Standard |
-| RimWorld only in Flatpak Steam | FlatpakSteam |
-| RimWorld in both, and `~/.var/app/com.valvesoftware.Steam/data/RimWorld Profile Manager` exists | FlatpakSteam |
-| otherwise | Standard |
-
-<!-- crates/rwpm-core/src/flatpak.rs:24-27; crates/rwpm-core/src/paths.rs:28-40 -->
-
-In the FlatpakSteam layout, app data and the Default save dir are under `~/.var/app/com.valvesoftware.Steam/{data,config}`. These are the same absolute paths that the sandbox sees as its standard XDG folders. So the host GUI and an in-sandbox `rwpm run` see the same profiles. <!-- crates/rwpm-core/src/paths.rs:58-106 -->
-
-Profiles in the other layout's folder are not migrated. The app ignores them and shows a lasting notice with a button to open that folder. <!-- crates/rwpm-core/src/paths.rs:108-121 -->
+rwpm picks one layout per process. The table is in [[Packaging reference]].
 
 ### Play with Flatpak Steam
 
@@ -131,33 +83,11 @@ Live test (v1.1.0 release AppImage, native Steam, OFFLINE profile, 2026-10-12): 
 
 ### Build
 
-`scripts/appimage.sh <unpacked linux bundle>`: <!-- scripts/appimage.sh:1-62 -->
-
-- downloads `appimagetool` 1.9.1 and the type2 runtime `20251108`, pinned by SHA-256, into `target/appimage-tools`;
-- copies the bundle to an AppDir, drops `install-desktop-entry.sh` and `rwpm-mime.xml`, links `AppRun` → `rwpm`, adds an icon and `rwpm.desktop` (with `MimeType` and `%f`), and puts the type definition in `usr/share/mime/packages/rwpm.xml`;
-- runs `appimagetool` with `APPIMAGE_EXTRACT_AND_RUN=1`, so the build machine needs no FUSE.
-
-Output: `target/dist/rwpm-<version>-x86_64.AppImage`. <!-- scripts/appimage.sh:58 -->
+The build steps are in [[Release process]].
 
 ## Windows installer
 
-`scripts/installer.sh <unpacked windows bundle>` runs `makensis -WX` on `packaging/windows/rwpm.nsi`. Output: `target/dist/rwpm-<version>-windows-x86_64-setup.exe`. <!-- scripts/installer.sh:1-22 -->
-
-| Property | Value |
-|---|---|
-| Scope | per user, no admin (`RequestExecutionLevel user`) <!-- packaging/windows/rwpm.nsi:8 --> |
-| Default folder | `%LOCALAPPDATA%\Programs\RimWorld Profile Manager` (not the app data folder) <!-- packaging/windows/rwpm.nsi:22-23 --> |
-| Upgrade | same folder, from `HKCU\…\Uninstall\rwpm` `InstallLocation` <!-- packaging/windows/rwpm.nsi:17, 24, 98 --> |
-| In-use check | before changing any file, checks that `rwpm.exe`, `payload\Rwpm.Payload.dll` and `payload\Rwpm.Payload.Hook.dll` can be opened for writing; else Retry/Cancel; silent mode exits with code 2 <!-- packaging/windows/rwpm.nsi:48-79 --> |
-| Old files on upgrade | `payload`, `doorstop`, `licenses` are emptied first, only if `rwpm.exe` is already there <!-- packaging/windows/rwpm.nsi:83-88 --> |
-| Uninstall | removes only what it installed; never touches app data or the game folder <!-- packaging/windows/rwpm.nsi:3-4, 105-118 --> |
-| File type | per user: `HKCU\Software\Classes\.rimrim` → `rwpm.backup`, with an icon and the open command `"rwpm.exe" "%1"`. Uninstall removes `.rimrim` only if it still names `rwpm.backup`. See [[Backup files]]. <!-- packaging/windows/rwpm.nsi --> |
-
-The payload dll is in the in-use check because the game holds it open while an OFFLINE profile runs. <!-- packaging/windows/rwpm.nsi:48-49 -->
-
-The uninstall confirm page tells the player to run "Remove from game folder" in the app first, and to clear RimWorld's launch options in Steam. Otherwise Steam cannot start the game. <!-- packaging/windows/rwpm.nsi:38 -->
-
-VM test 2026-10-12: install, upgrade, custom folder, in-use refuse and uninstall (32 checks) passed; an e2e Restart from an app path with spaces passed.
+The installer works per user and needs no administrator rights. Its properties are in [[Packaging reference]].
 
 ## deb, rpm and AUR
 
@@ -189,37 +119,7 @@ What `apply` does for each kind of install:
 
 ## Release pipeline
 
-Commits follow Conventional Commits. They are checked on pull requests and by a local `commit-msg` hook (`cog verify`).
-
-CI (`ci.yml`) runs `cargo fmt --check`, `cargo clippy` for Linux and for `x86_64-pc-windows-gnu` with `-D warnings`, and `cargo test --workspace`. <!-- .github/workflows/ci.yml:32-51 -->
-
-On every push to `main`, `release.yml` runs: <!-- .github/workflows/release.yml:1-184 -->
-
-```mermaid
-flowchart LR
-    A[push to main] --> B[CI]
-    B -->|green| C[plan: cog bump --auto --dry-run]
-    C -->|no feat/fix| Z[stop]
-    C -->|vX.Y.Z| D1[build linux: package.sh + appimage.sh + deb-rpm.sh]
-    C -->|vX.Y.Z| D2[build windows: package.sh + installer.sh]
-    C -->|vX.Y.Z| D3[build macos: package.sh]
-    D1 --> E[publish]
-    D2 --> E
-    D3 --> E
-    E --> F[cog bump --auto: commit + tag + CHANGELOG]
-    F --> G[git push --atomic main + tag]
-    G --> H[gh release create with all bundles + SHA256SUMS]
-    H --> I[aur: update the AUR packages]
-```
-
-1. **plan** works out the next version with `cog bump --auto --dry-run`. If there is no `feat`/`fix` since the last tag, nothing is released. <!-- .github/workflows/release.yml:29-70 -->
-2. **build** runs Linux, Windows and macOS (a `macos-14` runner) in parallel (matrix). It writes the planned version into `Cargo.toml` first, so bundle names match. The soldier toolchain and build are cached (key: `rust-toolchain.toml`, `Cargo.lock`, `scripts/package.sh`); Windows uses `Swatinem/rust-cache`. <!-- .github/workflows/release.yml:72-137 -->
-3. **publish** runs `cog bump --auto` (bump commit, tag, `CHANGELOG.md`), checks the tag matches the plan, then pushes the commit and tag in one `git push --atomic`. That push fails if `main` moved on. It then writes a `SHA256SUMS` file over every file and checks it, and creates the GitHub Release with every bundle and that file. The in-app updater checks its downloads against `SHA256SUMS`. <!-- .github/workflows/release.yml:139-184,209-215 -->
-4. **aur** runs after the release. It moves the two AUR packages to the new version with `scripts/aur.sh <version> --push`. It does nothing until the `AUR_SSH_KEY` secret exists, and a failure here never touches the release. <!-- .github/workflows/release.yml:224-255 -->
-
-All bundles are built before anything is pushed. Release assets: Linux `.tar.gz`, `.AppImage`, `.deb` and `.rpm`; Windows `.zip` and `-setup.exe`; macOS `-macos-arm64.zip`; and `SHA256SUMS`. <!-- .github/workflows/release.yml:129-137,147-151,159-168 --> A manual run with an existing tag re-publishes that version without a bump. <!-- .github/workflows/release.yml:10-14, 53-57 -->
-
-Actions are pinned by SHA.
+Every push to `main` can make a release. See [[Release process]].
 
 ## RimSort integration
 
@@ -227,25 +127,7 @@ rwpm can export a profile as a RimSort **instance**. RimSort then launches the g
 
 ### Where and what
 
-RimSort keeps instances in `<data-local>/RimSort/settings.json`. <!-- crates/rwpm-core/src/rimsort.rs:16-23 --> RimSort converts each instance with `msgspec.convert(dict, Instance)`. A field with the wrong type breaks every instance, so rwpm writes all 13 fields with RimSort's own types. <!-- crates/rwpm-core/src/rimsort.rs:3-6, 172-208 -->
-
-| Field | Value written |
-|---|---|
-| `name` | profile name, or `<name> (rwpm)`, `<name> (rwpm) 2`, … if taken |
-| `game_folder` | game install |
-| `config_folder` | `<profile>/SaveData/Config` |
-| `local_folder` | `<profile>/Mods` (OFFLINE) or `<install>/Mods` (LIVE) |
-| `workshop_folder` | workshop content dir; empty for a non-Steam install |
-| `run_args` | `'<rwpm>' run --from rimsort <profile-id> -- %command%` (string) |
-| `steam_client_integration` | `true` for a Steam install, else `false` |
-| `launch_via_steam_protocol` | `false` (RimSort ignores `run_args` with it on) |
-| `steamcmd_auto_clear_depot_cache`, `steamcmd_install_path`, `steamcmd_ignore`, `instance_folder_override`, `initial_setup` | RimSort's defaults for a new instance; kept as they are on update |
-
-<!-- crates/rwpm-core/src/rimsort.rs:171-228, 264-272 -->
-
-`steam_client_integration = true` stops RimSort deleting `steam_appid.txt` on each launch. rwpm also sets `SteamAppId` itself.
-
-On Windows the path is quoted with `"` and on Linux with `'`, for RimSort's POSIX shlex parser. A path containing `=` or the quote character is refused, because RimSort would read a token with `=` before `%command%` as an env var. <!-- crates/rwpm-core/src/rimsort.rs:211-217, 255-262 -->
+RimSort keeps instances in `<data-local>/RimSort/settings.json`. The fields that rwpm writes are in [[Packaging reference]].
 
 ### Safe write
 
