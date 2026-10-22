@@ -25,6 +25,7 @@ RimWorld Profile Manager keeps separate RimWorld profiles. Each profile has its 
 - [[Settings]]: game folder, Steam folder, profiles folder and the update check.
 - [[Health and mod list]]: what the health checks and the mod list show.
 - [[Troubleshooting]]: messages, logs and how to remove the app.
+- [[Backup reference]]: the boxes, game files in a backup, the file-manager set-up, disk use and limits.
 - [[Backup files]]: the `.rimrim` file, the checks that restore makes, and how the file type is registered.
 - [[Modpack reference]]: the boxes, the Markdown, the size limits and what a modpack cannot do.
 - [[Modpack files]]: the `.rimpack` file, the cover, the checks that open makes, reset, and the offline question.

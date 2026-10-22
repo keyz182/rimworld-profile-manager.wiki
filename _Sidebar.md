@@ -23,6 +23,7 @@
 - [[Settings]]
 - [[Health and mod list]]
 - [[Troubleshooting]]
+- [[Backup reference]]
 - [[Backup files]]
 - [[Modpack reference]]
 - [[Modpack files]]

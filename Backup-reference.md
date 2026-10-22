@@ -1,0 +1,60 @@
+# Backup reference
+
+Facts about `.rimrim` backups. For the steps, see [[Backups]]. For the file format and the checks, see [[Backup files]].
+
+## What you can tick
+
+| Box | What it adds |
+|---|---|
+| **Saves** | The saves of the profile. This box starts ticked. Without it, the backup keeps only the game settings. |
+| **Log files** | The log files of the profile. They help when you ask for support. |
+| **Game files, version …** | The stored game version that the profile plays (see [[Game versions]]). This box starts unticked. It shows only when the profile plays a stored version. |
+
+## Game files
+
+A backup can hold the game version that the profile plays. Restore treats it like this:
+
+- **The computer has no game version with that name.** Restore stores it. The profile plays it.
+- **The computer has that game version.** Restore keeps its own copy and does not read the one in the backup. If the two copies differ, the app tells you.
+- **The backup holds game files for another system**, for example Windows files on a Linux computer. Restore does not store them. The profile still names that game version, so the app tells you to capture it or to choose another one.
+- **The backup holds no game files, and the computer has no such game version.** The profile still names it. The app tells you to capture it or to choose another one.
+
+Restore never replaces a game version that is stored already.
+
+## Open a backup from your file manager: set-up by system
+
+Double-click a `.rimrim` file. The app opens with the question from **Restore backup…** on the screen.
+
+| System | How |
+|---|---|
+| Windows, installer | The installer ties `.rimrim` files to the app. |
+| Windows, zip | Not set up. Use **Restore backup…**. |
+| Linux, tar.gz | Run `./install-desktop-entry.sh`. It adds the app to your menu and ties `.rimrim` files to it. `./install-desktop-entry.sh --remove` undoes both. |
+| Linux, AppImage | Your AppImage tool (for example AppImageLauncher) sets it up when it adds the app to your menu. Without such a tool, use **Restore backup…**. |
+| macOS | Not supported yet. Use **Restore backup…**. |
+
+If the app is already open, the file opens in that window. The app never opens a second window for a file. On some Linux desktops the window only flashes in the taskbar instead of coming to the front.
+
+If the open window is busy, it keeps its work and shows a notice. It is busy during first-run setup, while a question is open, and while a job runs. Open the file again when the window is free.
+
+## Disk use
+
+The file holds the mods and the settings, and the boxes that you tick. The app compresses the data. Mods and game files often compress little. Plan for the size of the profile, plus the size of the game if you tick the game files.
+
+The app checks the free space before it starts. It tells you if there is not enough. A restore needs the size that the file declares, plus 10 %.
+
+## Known limits
+
+- A mods folder, a save folder or a log folder that holds a link cannot be backed up. A file whose name has `\` or `:` cannot be backed up either. The app names the files.
+- In the game files, a link that points outside the game folder is left out of the backup. Steam makes some of these on Linux. The app names them after the backup.
+- A backup cannot be larger than 128 GB, and cannot hold more than 2 million files and folders.
+- The first-run setup comes first. When you start the app for the first time, finish the setup, then select **Restore backup…**. A backup that you opened with a double-click is not kept through the setup.
+
+## What was tested
+
+| Platform | Tested |
+|---|---|
+| All | Automated tests make a backup and restore it. They also feed restore damaged and hostile files: paths that leave the profile, links, bad folder names, files that claim a wrong size, repeated names. Each one is refused and leaves nothing behind. |
+| Linux | The script `install-desktop-entry.sh` ran against a scratch home folder: the file type, the default app and `--remove` all worked. |
+| Windows | The installer script compiles. It has **not** been run on a Windows computer. |
+| Not tested | A double-click on a `.rimrim` file, building the AppImage, and macOS. |
